@@ -30,7 +30,9 @@ if [ -f "$MANIFEST_FILE" ]; then
     MOUNT_ARGS=(-v "$MANIFEST_FILE:/app/assets/manifest.yaml:ro" -e "MANIFEST_FILE=/app/assets/manifest.yaml")
 fi
 
+# CLAUDECODE and STORE_YES: when Claude runs this, a change to a real store waits for a yes (earlbear-clis, client.py).
 exec docker run --rm \
+    -e CLAUDECODE -e STORE_YES \
     --env-file "$ENV_FILE" \
     "${MOUNT_ARGS[@]+"${MOUNT_ARGS[@]}"}" \
     ebshop \
