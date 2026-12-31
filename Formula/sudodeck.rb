@@ -1,4 +1,4 @@
-class Ebdeck < Formula
+class Sudodeck < Formula
   include Language::Python::Virtualenv
 
   desc "SudoRev deck generator - Python orchestrator for slide generation"

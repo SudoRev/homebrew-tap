@@ -1,4 +1,4 @@
-class Ebjira < Formula
+class Sudojira < Formula
   desc "SudoRev Jira CLI - Docker-wrapped sudojira"
   homepage "https://github.com/SudoRev/homebrew-tap"
   url "https://github.com/SudoRev/homebrew-tap/archive/refs/tags/v1.2.0.tar.gz"

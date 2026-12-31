@@ -1,4 +1,4 @@
-class Ebtranscripts < Formula
+class Sudotranscripts < Formula
   include Language::Python::Virtualenv
 
   desc "Extract Claude Code session telemetry and publish sanitized transcripts"

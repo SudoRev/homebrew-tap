@@ -1,4 +1,4 @@
-class Ebshop < Formula
+class Sudoshop < Formula
   desc "SudoRev Shopify CLI - Docker-wrapped sudoshop"
   homepage "https://github.com/SudoRev/homebrew-tap"
   url "https://github.com/SudoRev/homebrew-tap/archive/refs/tags/v1.2.0.tar.gz"

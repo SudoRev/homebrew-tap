@@ -1,4 +1,4 @@
-class Ebdocs < Formula
+class Sudodocs < Formula
   desc "SudoRev Google Docs CLI - Docker-wrapped sudodocs"
   homepage "https://github.com/SudoRev/homebrew-tap"
   url "https://github.com/SudoRev/homebrew-tap/archive/refs/tags/v1.2.0.tar.gz"
