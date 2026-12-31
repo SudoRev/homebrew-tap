@@ -1,7 +1,7 @@
 # /release
 
-Cut a new release of the `earlbear/tap` Homebrew tap, and optionally update the
-`earlbear-installer` cask when `EarlBear/apps` has shipped a new installer DMG.
+Cut a new release of the `sudorev/tap` Homebrew tap, and optionally update the
+`sudorev-installer` cask when `SudoRev/apps` has shipped a new installer DMG.
 
 ## Usage
 
@@ -28,17 +28,17 @@ git -C ../earlbear-clis        log --oneline $(git ls-remote ../earlbear-clis HE
 git -C ../earlbear-claude-agent log --oneline HEAD~5..HEAD -- bin/agent-cli 2>/dev/null | head -5 || true
 git -C ../earlbear-claude-plugin-marketplace log --oneline HEAD~5..HEAD 2>/dev/null | head -5 || true
 
-# 2. Has EarlBear/apps shipped a new installer release?
-LATEST_INSTALLER=$(gh release list --repo EarlBear/apps --limit 1 --json tagName,createdAt \
+# 2. Has SudoRev/apps shipped a new installer release?
+LATEST_INSTALLER=$(gh release list --repo SudoRev/apps --limit 1 --json tagName,createdAt \
   --jq '.[0] | "\(.tagName)  \(.createdAt)"' 2>/dev/null || echo "unknown")
-CASK_VERSION=$(grep '^  version' Casks/earlbear-installer.rb | awk -F'"' '{print $2}')
-echo "Latest EarlBear/apps release: $LATEST_INSTALLER"
+CASK_VERSION=$(grep '^  version' Casks/sudorev-installer.rb | awk -F'"' '{print $2}')
+echo "Latest SudoRev/apps release: $LATEST_INSTALLER"
 echo "Cask currently pinned to:     installer-v$CASK_VERSION"
 ```
 
 Use this output to decide:
 - Sibling repos have new commits → tap release needed
-- `EarlBear/apps` tag is newer than the cask version → installer cask update needed
+- `SudoRev/apps` tag is newer than the cask version → installer cask update needed
 - Neither → nothing to do; confirm with user before aborting
 
 ---
@@ -112,14 +112,14 @@ git push
 
 ---
 
-## Path B: Installer cask update (Casks/earlbear-installer.rb)
+## Path B: Installer cask update (Casks/sudorev-installer.rb)
 
-Run this whenever `EarlBear/apps` has a new `installer-vX.Y.Z` release.
+Run this whenever `SudoRev/apps` has a new `installer-vX.Y.Z` release.
 
 ### B1. Find the new release
 
 ```bash
-gh release view --repo EarlBear/apps installer-vNEW_VERSION --json assets \
+gh release view --repo SudoRev/apps installer-vNEW_VERSION --json assets \
   --jq '.assets[] | select(.name | endswith(".dmg")) | .browserDownloadUrl'
 ```
 
@@ -127,22 +127,22 @@ gh release view --repo EarlBear/apps installer-vNEW_VERSION --json assets \
 
 ```bash
 NEW_INSTALLER_VERSION="1.0.1"   # the new version
-DMG_URL="https://github.com/SudoRev/apps/releases/download/installer-v${NEW_INSTALLER_VERSION}/EarlBear-Installer-${NEW_INSTALLER_VERSION}.dmg"
+DMG_URL="https://github.com/SudoRev/apps/releases/download/installer-v${NEW_INSTALLER_VERSION}/SudoRev-Installer-${NEW_INSTALLER_VERSION}.dmg"
 
-curl -sL "$DMG_URL" -o "/tmp/EarlBear-Installer-${NEW_INSTALLER_VERSION}.dmg"
-NEW_SHA=$(shasum -a 256 "/tmp/EarlBear-Installer-${NEW_INSTALLER_VERSION}.dmg" | awk '{print $1}')
+curl -sL "$DMG_URL" -o "/tmp/SudoRev-Installer-${NEW_INSTALLER_VERSION}.dmg"
+NEW_SHA=$(shasum -a 256 "/tmp/SudoRev-Installer-${NEW_INSTALLER_VERSION}.dmg" | awk '{print $1}')
 echo "sha256: $NEW_SHA"
 ```
 
 ### B3. Patch the cask
 
-Update `Casks/earlbear-installer.rb`:
+Update `Casks/sudorev-installer.rb`:
 - `version`: new version string
 - `sha256`: new hash
 
 ```bash
-git add Casks/earlbear-installer.rb
-git commit -m "chore: update earlbear-installer cask to v${NEW_INSTALLER_VERSION}"
+git add Casks/sudorev-installer.rb
+git commit -m "chore: update sudorev-installer cask to v${NEW_INSTALLER_VERSION}"
 git push
 ```
 
@@ -153,7 +153,7 @@ git push
 Do Path A first (tap gets a new tag), then Path B (installer cask), combining into one push:
 
 ```bash
-git add Formula/ Casks/earlbear-installer.rb
+git add Formula/ Casks/sudorev-installer.rb
 git commit -m "fix: bump tap to vVERSION, installer cask to vINSTALLER_VERSION"
 git push
 ```
@@ -168,8 +168,8 @@ git push
 - [ ] Formula sha256 patched with real tarball hash (Path A)
 - [ ] Cask sha256 downloaded from actual DMG (Path B)
 - [ ] `grep -h "sha256\|url" Formula/*.rb | head -16` — all 7 formulas have same hash
-- [ ] `grep sha256 Casks/earlbear-installer.rb` — cask hash matches DMG download
-- [ ] Pushed and `brew update && brew upgrade earlbear/tap/sudodeck` works (spot check)
+- [ ] `grep sha256 Casks/sudorev-installer.rb` — cask hash matches DMG download
+- [ ] Pushed and `brew update && brew upgrade sudorev/tap/sudodeck` works (spot check)
 
 ## Notes
 
@@ -178,9 +178,9 @@ git push
 - Formula sha256s all point to the same tap tarball — one `curl` + one hash, applied to
   all 7 `Formula/*.rb`. Resource sha256s (inside `sudodeck.rb`) are PyPI hashes and
   never change on a tap release.
-- The cask (`Casks/earlbear-installer.rb`) points to the `EarlBear/apps` DMG — a
+- The cask (`Casks/sudorev-installer.rb`) points to the `SudoRev/apps` DMG — a
   completely separate hash from the tap tarball.
-- Installer releases in `EarlBear/apps` are tagged `installer-vX.Y.Z` (not `vX.Y.Z`).
+- Installer releases in `SudoRev/apps` are tagged `installer-vX.Y.Z` (not `vX.Y.Z`).
   The tap's own releases are tagged `vX.Y.Z`. These are independent and can move at
   different cadences.
 - If releasing a new formula, run `/add-formula` first and get it Docker-validated
@@ -207,4 +207,4 @@ git diff v1.0.0..v1.1.0 -- Formula/ src/ wrappers/
 **State after v1.2.0 (current):**
 - All 8 `Formula/*.rb` urls → `v1.2.0`
 - All 8 `Formula/*.rb` sha256 → `1613bb363d5106328b1837dc6eced11020200b93474baa0015972e99e78d1a74`
-- `Casks/earlbear-installer.rb` → `installer-v1.1.0`, sha256 `6e10f8c1...`
+- `Casks/sudorev-installer.rb` → `installer-v1.1.0`, sha256 `6e10f8c1...`

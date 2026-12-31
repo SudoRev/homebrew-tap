@@ -1,6 +1,6 @@
 # /make-cowork-plugin
 
-Guide for converting an EarlBear Claude plugin to work inside the Claude Desktop cowork VM.
+Guide for converting an SudoRev Claude plugin to work inside the Claude Desktop cowork VM.
 
 ## Terminology (important — don't conflate these)
 
@@ -31,7 +31,7 @@ my-plugin/
 └── README.md
 ```
 
-**Current EarlBear plugins** (`jira-manager`, `deck-manager`, etc.) have no `bin/` — skills assume the CLI is on PATH via Homebrew. This works on macOS but breaks in the cowork VM.
+**Current SudoRev plugins** (`jira-manager`, `deck-manager`, etc.) have no `bin/` — skills assume the CLI is on PATH via Homebrew. This works on macOS but breaks in the cowork VM.
 
 ---
 
@@ -153,13 +153,13 @@ If static linking isn't feasible, ship shared libraries alongside the binary and
 
 - **Docker-wrapped CLIs** (`sudojira`, `sudodocs`, `sudoshop` in current form) — there is no Docker daemon in the VM. These must be rewritten as native binaries.
 - **Homebrew formulas** — `brew install` is not run at plugin load time.
-- **`~/.config/earlbear/.env`** — the user's config dir is not mounted. Credentials must come via OAuth token injection (see below).
+- **`~/.config/sudorev/.env`** — the user's config dir is not mounted. Credentials must come via OAuth token injection (see below).
 
 ---
 
 ## Credential injection
 
-On macOS, our CLIs read from `~/.config/earlbear/.env`. This path doesn't exist in the cowork VM.
+On macOS, our CLIs read from `~/.config/sudorev/.env`. This path doesn't exist in the cowork VM.
 
 Claude Desktop injects credentials as environment variables when the user connects a plugin in **Settings → Plugins → [Plugin Name] → Connect**. Declare what you need in the shim with `cowork_require_token`:
 
@@ -171,7 +171,7 @@ cowork_require_token GOOGLE_CLIENT_ID    # Google OAuth
 In the binary itself, read from the env var instead of `.env`:
 
 ```python
-# Instead of: config = load_dotenv("~/.config/earlbear/.env")
+# Instead of: config = load_dotenv("~/.config/sudorev/.env")
 jira_token = os.environ.get("JIRA_API_TOKEN") or die("JIRA_API_TOKEN not set")
 ```
 
@@ -179,7 +179,7 @@ The plugin manifest declares what OAuth scopes are needed — Claude Desktop han
 
 ---
 
-## Step-by-step: convert an existing EarlBear plugin
+## Step-by-step: convert an existing SudoRev plugin
 
 Using `jira-manager` as the example:
 

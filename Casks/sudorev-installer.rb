@@ -1,0 +1,29 @@
+cask "sudorev-installer" do
+  version "1.1.0"
+  sha256 "6e10f8c1f28faa1e805895079ef49ec1da28225c33d858845e658e2935378d62"
+
+  url "https://github.com/SudoRev/apps/releases/download/installer-v#{version}/SudoRev-Installer-#{version}.dmg"
+  name "SudoRev Installer"
+  desc "One-click setup wizard for SudoRev developer tooling on macOS"
+  homepage "https://github.com/SudoRev/apps"
+
+  # Minimum macOS 12 (Monterey) — enforced in install.sh too
+  depends_on macos: ">= :monterey"
+
+  app "SudoRev Installer.app"
+
+  # Strip Gatekeeper quarantine flag so macOS doesn't show "unidentified developer" warning.
+  # This is safe for internal team tooling; notarization (Apple Dev account) not required.
+  postflight do
+    system_command "/usr/bin/xattr",
+                   args: ["-d", "-r", "com.apple.quarantine",
+                          "#{appdir}/SudoRev Installer.app"],
+                   sudo: false
+  end
+
+  # Remove app and any generated logs
+  zap trash: [
+    "~/Library/Logs/SudoRev",
+    "~/.config/sudorev",
+  ]
+end

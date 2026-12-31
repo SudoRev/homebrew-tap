@@ -1,11 +1,11 @@
 class AgentCli < Formula
-  desc "EarlBear cloud agent admin CLI - wraps sudojira with agent-specific commands"
+  desc "SudoRev cloud agent admin CLI - wraps sudojira with agent-specific commands"
   homepage "https://github.com/SudoRev/homebrew-tap"
   url "https://github.com/SudoRev/homebrew-tap/archive/refs/tags/v1.2.0.tar.gz"
   sha256 "1613bb363d5106328b1837dc6eced11020200b93474baa0015972e99e78d1a74"
   license "MIT"
 
-  depends_on "earlbear/tap/sudojira"
+  depends_on "sudorev/tap/sudojira"
 
   def install
     bin.install "src/agent-cli/agent-cli.sh" => "agent-cli"

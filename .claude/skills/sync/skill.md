@@ -16,11 +16,11 @@ Sync the latest CLI source from sibling repos into `src/` and run a quick audit.
 ls ../earlbear-clis/jira-cli/ ../earlbear-clis/deck-cli/ ../earlbear-claude-agent/bin/agent-cli
 ```
 
-The Claude plugins are not synced here; the `earlbear-plugins` formula installs them from the
+The Claude plugins are not synced here; the `sudoplugins` formula installs them from the
 GitHub marketplace, and `scripts/install-plugins.sh` reads the plugin names from the
 marketplace's `.claude-plugin/marketplace.json`, so nothing here changes when a plugin is added.
 
-If any are missing, report which ones and ask the user to check `EARLBEAR_ROOT` in the Makefile.
+If any are missing, report which ones and ask the user to check `SUDOREV_ROOT` in the Makefile.
 
 ### 2. Run sync
 

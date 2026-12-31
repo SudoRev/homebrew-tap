@@ -1,10 +1,15 @@
 #!/usr/bin/env bash
-# earlbear-setup — interactive credential wizard.
-# Writes ~/.config/earlbear/.env one service at a time.
+# sudosetup — interactive credential wizard.
+# Writes ~/.config/sudorev/.env one service at a time.
 
 set -euo pipefail
 
-CONFIG_DIR="${EARLBEAR_CONFIG_DIR:-$HOME/.config/earlbear}"
+CONFIG_DIR="${SUDOREV_CONFIG_DIR:-${EARLBEAR_CONFIG_DIR:-}}"
+if [ -z "$CONFIG_DIR" ]; then
+    CONFIG_DIR="$HOME/.config/sudorev"
+    # A machine set up before the company's name changed has only the old folder.
+    if [ ! -d "$CONFIG_DIR" ] && [ -d "$HOME/.config/earlbear" ]; then CONFIG_DIR="$HOME/.config/earlbear"; fi
+fi
 ENV_FILE="$CONFIG_DIR/.env"
 
 # Answer --help before touching anything: without this, --help started the wizard and touched
@@ -17,7 +22,7 @@ case "${1:-}" in
         echo "Asks for each tool's credentials, one service at a time, and writes them to"
         echo "  $ENV_FILE"
         echo "Values already there are offered as the default; press Enter to keep them."
-        echo "Set EARLBEAR_CONFIG_DIR to write somewhere else."
+        echo "Set SUDOREV_CONFIG_DIR to write somewhere else."
         exit 0
         ;;
 esac
@@ -26,7 +31,7 @@ GREEN='\033[0;32m'; YELLOW='\033[0;33m'; BLUE='\033[0;34m'; NC='\033[0m'
 
 mkdir -p "$CONFIG_DIR"
 
-echo -e "${BLUE}EarlBear Credential Setup${NC}"
+echo -e "${BLUE}SudoRev Credential Setup${NC}"
 echo "Writing to: $ENV_FILE"
 echo ""
 

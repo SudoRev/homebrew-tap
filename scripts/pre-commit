@@ -25,8 +25,8 @@ sh .githooks/secret-scan || exit $?
 # Edit the SOURCE repos instead — CLI changes reach src/ at the next release.
 # Set HOMEBREW_RELEASE=1 for an intentional release commit that regenerates
 # src/ on purpose.
-# (Claude plugins are no longer copied here: the earlbear-plugins formula
-# installs them straight from the EarlBear/marketplace-claude-plugins repo.)
+# (Claude plugins are no longer copied here: the sudoplugins formula
+# installs them straight from the SudoRev/marketplace-claude-plugins repo.)
 if [ -z "${HOMEBREW_RELEASE:-}" ]; then
     GEN=$(git diff --cached --name-only --diff-filter=ACMRD | grep -E '^src/' || true)
     if [ -n "$GEN" ]; then

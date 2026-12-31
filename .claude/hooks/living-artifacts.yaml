@@ -43,7 +43,7 @@ triggers:
   - when_changed: "wrappers/**/wrapper.sh"
     remind:
       - "Re-run `make validate-docker` — wrapper scripts are copied into libexec at install time and the smoke test exercises the binary path."
-      - "If the wrapper reads new env vars from `~/.config/earlbear/.env`, update `scripts/env.example` and `scripts/setup-env.sh` to prompt for them."
+      - "If the wrapper reads new env vars from `~/.config/sudorev/.env`, update `scripts/env.example` and `scripts/setup-env.sh` to prompt for them."
 
   # --- Source sync ---
   - when_changed: "src/**"
@@ -54,13 +54,13 @@ triggers:
   # --- Scripts (setup-env / env.example) ---
   - when_changed: "scripts/setup-env.sh"
     remind:
-      - "The `earlbear` meta-formula installs this as `earlbear-setup` — re-run `make validate-docker` to confirm the install path still works."
+      - "The `sudotools` meta-formula installs this as `sudosetup` — re-run `make validate-docker` to confirm the install path still works."
       - "If you added new credential prompts, mirror them into `scripts/env.example`."
 
   - when_changed: "scripts/env.example"
     remind:
       - "If you added new keys, update `scripts/setup-env.sh` to prompt for them."
-      - "The `earlbear` meta-formula copies this to `$(brew --prefix)/share/earlbear/.env.example` — verify the caveats block in `Formula/earlbear.rb` still references the right keys."
+      - "The `sudotools` meta-formula copies this to `$(brew --prefix)/share/sudorev/.env.example` — verify the caveats block in `Formula/sudotools.rb` still references the right keys."
 
   # --- Release workflow ---
   - when_changed: "Makefile"
@@ -83,7 +83,7 @@ triggers:
   # --- Cowork payload (shims, Linux builds, wheel bundles) ---
   - when_changed: "cowork-payload/**/bin/*"
     remind:
-      - "cowork-payload/<plugin>/ is not a Claude plugin folder. The plugin itself (plugin.json, skills, confirm rules) lives in EarlBear/marketplace-claude-plugins; change it there."
+      - "cowork-payload/<plugin>/ is not a Claude plugin folder. The plugin itself (plugin.json, skills, confirm rules) lives in SudoRev/marketplace-claude-plugins; change it there."
       - "Each CLI needs a matching cowork shim at `cowork-payload/<plugin>/bin/<cli>` (the bash wrapper, chmod +x). Verify it exists and is executable."
       - "Compiled binaries (`*-aarch64-linux`, `*-x86_64-linux`) are old build output — do not hand-edit them."
       - "If you changed `cowork_require_token` env var names in a shim: update the credential name in Claude Desktop Settings → Plugins → <plugin> → Connect."
@@ -115,7 +115,7 @@ triggers:
 
   - when_changed: "devcontainer/devcontainer.json"
     remind:
-      - "Correct postCreateCommand path: `$(brew --prefix earlbear-plugins)/libexec/install-plugins.sh` — NOT `share/earlbear/install-plugins.sh` (that path does not exist)."
+      - "Correct postCreateCommand path: `$(brew --prefix sudoplugins)/libexec/install-plugins.sh` — NOT `share/sudorev/install-plugins.sh` (that path does not exist)."
       - "build.context must be `..` (repo root) so the Dockerfile COPY step can access Formula/, src/, scripts/."
       - "If you added new remoteEnv vars, add a matching assertion to validation/cowork/cowork-test.sh."
 

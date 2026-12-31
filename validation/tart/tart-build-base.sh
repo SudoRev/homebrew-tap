@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # tart-build-base.sh — build a Tart VM snapshot with Homebrew pre-installed.
 #
-# Creates earlbear-brew-base:local from the pinned macOS base image.
+# Creates brew-base:local from the pinned macOS base image.
 # This snapshot has Homebrew already installed so that validate-vm
 # (tart-test.sh) can skip the ~5min `brew install` step on every run.
 #
@@ -15,9 +15,9 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-SNAPSHOT_NAME="earlbear-brew-base"
+SNAPSHOT_NAME="brew-base"
 BASE_IMAGE="${TART_BASE_IMAGE:-ghcr.io/cirruslabs/macos-sequoia-base@sha256:2344190688dffe76ad38ebe375671759d9accee2821f36bcc0203cca1e90fced}"
-BUILD_VM="earlbear-brew-base-build-$(date +%s)"
+BUILD_VM="brew-base-build-$(date +%s)"
 VM_USER="admin"
 VM_PASS="admin"
 

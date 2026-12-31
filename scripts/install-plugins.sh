@@ -1,20 +1,20 @@
 #!/usr/bin/env bash
-# install-plugins.sh — add the EarlBear plugin marketplace from GitHub and
+# install-plugins.sh — add the SudoRev plugin marketplace from GitHub and
 # install every Claude plugin it lists. Safe to run again: plugins that are
 # already installed are updated, nothing is installed twice.
 #
 # Usage: install-plugins.sh            (takes no arguments)
 #
-# The marketplace is the private GitHub repo EarlBear/marketplace-claude-plugins
-# (its marketplace name is earlbear-claude-plugins). Adding it clones the repo,
-# so this Mac needs GitHub access to EarlBear: an SSH key or a git credential
+# The marketplace is the private GitHub repo SudoRev/marketplace-claude-plugins
+# (its marketplace name is sudorev-claude-plugins). Adding it clones the repo,
+# so this Mac needs GitHub access to SudoRev: an SSH key or a git credential
 # helper for github.com.
 #
 # The plugin names are read from the marketplace's own
 # .claude-plugin/marketplace.json once it is added, so this script never needs
 # editing when the marketplace adds or removes a plugin.
 #
-# Older releases of the earlbear-plugins formula registered a stale copy of the
+# Older releases of the sudoplugins formula registered a stale copy of the
 # plugins, kept inside the Homebrew install, under the same marketplace name.
 # This script swaps that copy for the GitHub marketplace. A developer's own
 # checkout of the marketplace, registered under the same name, is left alone.
@@ -25,8 +25,8 @@
 # No `set -e`: one plugin failing must not stop the rest.
 set -uo pipefail
 
-MARKETPLACE_REPO="EarlBear/marketplace-claude-plugins"
-MARKETPLACE_NAME="earlbear-claude-plugins"
+MARKETPLACE_REPO="SudoRev/marketplace-claude-plugins"
+MARKETPLACE_NAME="sudorev-claude-plugins"
 
 GREEN='\033[0;32m'; YELLOW='\033[0;33m'; RED='\033[0;31m'; BLUE='\033[0;34m'; NC='\033[0m'
 
@@ -111,7 +111,7 @@ add_github_marketplace() {
     return 1
 }
 
-echo -e "${BLUE}EarlBear Plugin Installer${NC}"
+echo -e "${BLUE}SudoRev Plugin Installer${NC}"
 echo "Marketplace: $MARKETPLACE_NAME (github.com/$MARKETPLACE_REPO)"
 echo ""
 
@@ -132,7 +132,7 @@ elif [ "$source_kind" = "github" ] && [ "$(lower "$source_repo")" = "$(lower "$M
 else
     source_path="$(field "$entry" path)"
     case "$source_path" in
-        *earlbear-plugins*/libexec/marketplace*) stale=1 ;;   # old Homebrew copy
+        *sudoplugins*/libexec/marketplace*) stale=1 ;;   # old Homebrew copy
         *) if [ -n "$source_path" ] && [ ! -d "$source_path" ]; then stale=1; else stale=0; fi ;;
     esac
     if [ "$stale" = "1" ]; then

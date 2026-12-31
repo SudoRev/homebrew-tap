@@ -1,6 +1,6 @@
 # Validation Infrastructure Requirements
 
-Requirements and use cases for the EarlBear Homebrew tap validation system.
+Requirements and use cases for the SudoRev Homebrew tap validation system.
 Captured from design decisions made during implementation.
 
 ---
@@ -28,7 +28,7 @@ committing — without pushing to GitHub first
 **Who:** Developer before cutting a release  
 **Need:** Prove every formula installs and every CLI is callable on a fresh macOS
 machine with no pre-existing tooling — the exact experience of a new user running
-`brew install earlbear`  
+`brew install sudotools`  
 **Satisfied by:** Tier 3 (Tart macOS VM)  
 **Time budget:** ~15min acceptable, once before release  
 **Requirement:** Tests **local source**, not the published tag
@@ -41,7 +41,7 @@ with exit 0 and its own name, with no settings and no Keychain
 **Time budget:** ~1min (longer on the first run, while the Docker tools build their images)
 
 ### UC-4: Cowork devcontainer regression
-**Who:** Developer after changing the devcontainer or earlbear-plugins formula  
+**Who:** Developer after changing the devcontainer or sudoplugins formula  
 **Need:** Prove the cowork devcontainer image builds and the Claude Code
 environment inside it has the expected tools, paths, and env vars  
 **Satisfied by:** Tier 5 (validate-cowork via apple/container)  
@@ -79,7 +79,7 @@ card shows for destructive ops, OAuth token injection works
 | 2 (Docker) | 5min | Run before every commit to a formula |
 | 4 (smoke) | 30s | Run after every local brew install |
 | 3 (Tart VM) | 15min | Run before every release |
-| 5 (cowork devcontainer) | 10min | Run when devcontainer or earlbear-plugins changes |
+| 5 (cowork devcontainer) | 10min | Run when devcontainer or sudoplugins changes |
 | 5b (plugin binaries) | 2min (SKIP_BUILD=1) | Run after every binary build |
 | 5c (cowork-sim) | 3min (SKIP_BREW=1 + SKIP_BUILD=1) | Run before every plugin release |
 
@@ -92,22 +92,22 @@ full setup cost on every iteration:
 
 | Tier | What to cache | How |
 |---|---|---|
-| 3 (Tart VM) | macOS base image with Homebrew pre-installed | `make tart-build-base` → `earlbear-brew-base:local` image |
+| 3 (Tart VM) | macOS base image with Homebrew pre-installed | `make tart-build-base` → `brew-base:local` image |
 | 3 (Tart VM) | Base macOS image (~6GB OCI) | `make tart-pull` (one-time), pinned to sha256 digest |
-| 5 (cowork devcontainer) | Devcontainer image | `SKIP_BUILD=1` reuses existing `earlbear-cowork-test:local` |
-| 5c (cowork-sim) | Linuxbrew base image | `make cowork-sim-build-base` → `earlbear-cowork-base:local` |
-| 5c (cowork-sim) | Sim image (brew install) | `SKIP_BREW=1` reuses existing `earlbear-cowork-sim:local` |
+| 5 (cowork devcontainer) | Devcontainer image | `SKIP_BUILD=1` reuses existing `cowork-test:local` |
+| 5c (cowork-sim) | Linuxbrew base image | `make cowork-sim-build-base` → `cowork-base:local` |
+| 5c (cowork-sim) | Sim image (brew install) | `SKIP_BREW=1` reuses existing `cowork-sim:local` |
 | 5b (plugin binaries) | Compiled binaries | `SKIP_BUILD=1` reuses binaries in `cowork-payload/*/bin/` |
 
 **Tart VM caching rationale:**  
 `tart clone` is fast (~5s) but the Homebrew install step inside the VM takes ~5min.
-A pre-baked `earlbear-brew-base:local` image with Homebrew installed saves this
+A pre-baked `brew-base:local` image with Homebrew installed saves this
 time on every `make validate-vm` run. The base only needs rebuilding when the
 pinned macOS image digest is upgraded.
 
 **Dockerfile layer caching rationale:**  
 Linuxbrew install is slow (~2min) and never changes. Splitting the cowork-sim
-Dockerfile into `earlbear-cowork-base:local` (linuxbrew only) + `earlbear-cowork-sim:local`
+Dockerfile into `cowork-base:local` (linuxbrew only) + `cowork-sim:local`
 (tap + brew install) means `SKIP_BREW=1` is effectively always fast once the base
 is built.
 
@@ -132,7 +132,7 @@ GitHub tag. This is implemented by:
    - Replace formula-level `sha256` with computed hash
    - **Do NOT** touch resource sha256s (PyPI package hashes)
 6. `git commit` the patched formulas
-7. `brew tap earlbear/tap /path/to/tap`
+7. `brew tap sudorev/tap /path/to/tap`
 
 The awk pattern used for step 5 is identical across all tiers:
 ```awk
@@ -154,6 +154,6 @@ All test scripts follow the same convention for exit codes:
 | 1 | Unexpected error | Fail |
 | other | Unexpected error | Fail |
 
-This convention matches the EarlBear CLI contract: all CLIs exit 2 when
+This convention matches the SudoRev CLI contract: all CLIs exit 2 when
 credentials are missing (not 1), so smoke tests can distinguish "no credentials"
 (expected) from "binary crashed" (unexpected).

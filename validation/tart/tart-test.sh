@@ -3,7 +3,7 @@
 #
 # Uses SSH + rsync to inject the local repo into the VM, patches formula URLs
 # to use a local tarball (same pattern as validation/docker/Dockerfile), then
-# runs `brew install earlbear` and the smoke test suite.
+# runs `brew install sudotools` and the smoke test suite.
 #
 # Why local source matters: tests uncommitted formula changes, not GitHub HEAD.
 #
@@ -27,7 +27,7 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-VM_NAME="earlbear-test-$(date +%s)"
+VM_NAME="tap-test-$(date +%s)"
 # Pinned to a specific digest so `tart clone` always uses the locally cached
 # image and never triggers an unexpected ~6GB re-download.
 # To upgrade: tart pull ghcr.io/cirruslabs/macos-sequoia-base:latest
@@ -36,7 +36,7 @@ BASE_IMAGE="${TART_BASE_IMAGE:-ghcr.io/cirruslabs/macos-sequoia-base@sha256:2344
 # Snapshot with Homebrew pre-installed — skips the ~5min brew install step.
 # Build once with: make tart-build-base
 # Set USE_BASE_SNAPSHOT=0 to always start from the raw macOS base image.
-BREW_SNAPSHOT="earlbear-brew-base"
+BREW_SNAPSHOT="brew-base"
 USE_BASE_SNAPSHOT="${USE_BASE_SNAPSHOT:-1}"
 SKIP_DELETE="${SKIP_DELETE:-0}"
 VM_USER="admin"
@@ -116,7 +116,7 @@ rsync_to_vm() {
 }
 
 # ── Step 1: Clone base image (or pre-baked snapshot) ─────────────────────────
-# If earlbear-brew-base exists (built via make tart-build-base), clone from
+# If brew-base exists (built via make tart-build-base), clone from
 # that snapshot — it has Homebrew pre-installed, saving ~5min per run.
 # Set USE_BASE_SNAPSHOT=0 to always start from the raw macOS base.
 
@@ -187,9 +187,9 @@ echo -e "${GREEN}    Synced${NC}"
 
 if [[ "$HOMEBREW_PREINSTALLED" == "1" ]]; then
     echo -e "${BLUE}==> Homebrew pre-installed in snapshot — skipping brew install (~5min saved)${NC}"
-    echo -e "${BLUE}==> Installing earlbear tap from local source...${NC}"
+    echo -e "${BLUE}==> Installing sudorev tap from local source...${NC}"
 else
-    echo -e "${BLUE}==> Installing Homebrew + earlbear tap (this takes ~10min)...${NC}"
+    echo -e "${BLUE}==> Installing Homebrew + sudorev tap (this takes ~10min)...${NC}"
 fi
 
 ssh_script <<'REMOTE'
@@ -240,15 +240,15 @@ git add Formula/
 git commit -q -m "patch local urls"
 
 # Tap from local git repo
-brew tap earlbear/tap ~/tap-src
+brew tap sudorev/tap ~/tap-src
 
-# Install earlbear meta-formula. No formula has a post_install any more (the
+# Install sudotools meta-formula. No formula has a post_install any more (the
 # Docker wrappers build their image on first run), but we still assert the
 # binaries are present rather than trusting the exit code alone.
-brew install earlbear/tap/earlbear || true
+brew install sudorev/tap/sudotools || true
 
 # Assert key binaries landed
-for bin in sudodeck sudojira sudodocs sudoshop agent-cli earlbear-setup; do
+for bin in sudodeck sudojira sudodocs sudoshop agent-cli sudosetup; do
     test -x "$(brew --prefix)/bin/$bin" || \
         { echo "ERROR: $bin not found at $(brew --prefix)/bin/$bin" >&2; exit 1; }
 done

@@ -50,45 +50,45 @@ RUN cd /home/linuxbrew && \
 RUN brew update
 
 # Tap locally (brew tap requires a git repo). Homebrew 7 refuses to load formulas from a
-# tap nobody has trusted, and `brew install earlbear` loads its tap dependencies, so trust it.
-RUN HOMEBREW_NO_AUTO_UPDATE=1 brew tap earlbear/tap /home/linuxbrew/tap && \
-    brew trust earlbear/tap
+# tap nobody has trusted, and `brew install sudotools` loads its tap dependencies, so trust it.
+RUN HOMEBREW_NO_AUTO_UPDATE=1 brew tap sudorev/tap /home/linuxbrew/tap && \
+    brew trust sudorev/tap
 
 # Install sudodeck (Python venv formula — no Docker required)
-RUN HOMEBREW_NO_AUTO_UPDATE=1 brew install earlbear/tap/sudodeck
+RUN HOMEBREW_NO_AUTO_UPDATE=1 brew install sudorev/tap/sudodeck
 
 # Install sudotranscripts (Python venv formula — no Docker required)
-RUN HOMEBREW_NO_AUTO_UPDATE=1 brew install earlbear/tap/sudotranscripts
+RUN HOMEBREW_NO_AUTO_UPDATE=1 brew install sudorev/tap/sudotranscripts
 
-# Install earlbear-plugins (shell script formula — installs the plugin installer only)
-RUN HOMEBREW_NO_AUTO_UPDATE=1 brew install earlbear/tap/earlbear-plugins && \
-    test -x "$(brew --prefix earlbear-plugins)/libexec/install-plugins.sh" && \
-    echo "✓ earlbear-plugins installer present"
+# Install sudoplugins (shell script formula — installs the plugin installer only)
+RUN HOMEBREW_NO_AUTO_UPDATE=1 brew install sudorev/tap/sudoplugins && \
+    test -x "$(brew --prefix sudoplugins)/libexec/install-plugins.sh" && \
+    echo "✓ sudoplugins installer present"
 
 # Install the Docker-wrapped formulas. They have no post_install: the wrapper
 # builds its Docker image on first run, so no Docker daemon is needed here.
-RUN HOMEBREW_NO_AUTO_UPDATE=1 brew install earlbear/tap/sudojira 2>&1 && \
+RUN HOMEBREW_NO_AUTO_UPDATE=1 brew install sudorev/tap/sudojira 2>&1 && \
     test -x "$(brew --prefix)/bin/sudojira" && echo "✓ sudojira wrapper installed"
 
-RUN HOMEBREW_NO_AUTO_UPDATE=1 brew install earlbear/tap/sudodocs 2>&1 && \
+RUN HOMEBREW_NO_AUTO_UPDATE=1 brew install sudorev/tap/sudodocs 2>&1 && \
     test -x "$(brew --prefix)/bin/sudodocs" && echo "✓ sudodocs wrapper installed"
 
-RUN HOMEBREW_NO_AUTO_UPDATE=1 brew install earlbear/tap/sudoshop 2>&1 && \
+RUN HOMEBREW_NO_AUTO_UPDATE=1 brew install sudorev/tap/sudoshop 2>&1 && \
     test -x "$(brew --prefix)/bin/sudoshop" && echo "✓ sudoshop wrapper installed"
 
 # Install agent-cli (shell script, depends on sudojira)
-RUN HOMEBREW_NO_AUTO_UPDATE=1 brew install earlbear/tap/agent-cli 2>&1 && \
+RUN HOMEBREW_NO_AUTO_UPDATE=1 brew install sudorev/tap/agent-cli 2>&1 && \
     echo "✓ agent-cli installed"
 
-# Install earlbear meta-formula (all deps already installed above)
-RUN HOMEBREW_NO_AUTO_UPDATE=1 brew install earlbear/tap/earlbear 2>&1 && \
-    echo "✓ earlbear meta-formula installed"
+# Install sudotools meta-formula (all deps already installed above)
+RUN HOMEBREW_NO_AUTO_UPDATE=1 brew install sudorev/tap/sudotools 2>&1 && \
+    echo "✓ sudotools meta-formula installed"
 
 # Smoke tests
 RUN sudodeck --help && echo "✓ sudodeck smoke test passed"
 RUN test -x "$(brew --prefix)/bin/sudodocs" && echo "✓ sudodocs binary present"
 RUN test -x "$(brew --prefix)/bin/sudoshop" && echo "✓ sudoshop binary present"
 RUN test -x "$(brew --prefix)/bin/agent-cli" && echo "✓ agent-cli binary present"
-RUN test -x "$(brew --prefix)/bin/earlbear-setup" && echo "✓ earlbear-setup binary present"
+RUN test -x "$(brew --prefix)/bin/sudosetup" && echo "✓ sudosetup binary present"
 
 RUN echo "✓ Docker validation complete"

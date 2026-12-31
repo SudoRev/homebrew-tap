@@ -1,17 +1,17 @@
-FROM earlbear-cowork-base:local
+FROM cowork-base:local
 # cowork-sim/Dockerfile — Tier 5c: cowork simulation image.
 #
-# Builds on top of earlbear-cowork-base:local (ubuntu + linuxbrew, ~2min base).
-# Adds: local tap + sha256 patch + brew install sudodeck + earlbear-plugins.
+# Builds on top of cowork-base:local (ubuntu + linuxbrew, ~2min base).
+# Adds: local tap + sha256 patch + brew install sudodeck + sudoplugins.
 #
 # Used by validation/cowork-sim/cowork-sim-test.sh to simulate:
 #   "fresh cowork container → brew install → mount plugins → run shims"
 #
 # Build context: repo root
-#   container build -f validation/cowork-sim/Dockerfile -t earlbear-cowork-sim:local .
+#   container build -f validation/cowork-sim/Dockerfile -t cowork-sim:local .
 #
 # One-time base setup:
-#   container build -f validation/cowork-sim/Dockerfile.base -t earlbear-cowork-base:local .
+#   container build -f validation/cowork-sim/Dockerfile.base -t cowork-base:local .
 #   (or: make cowork-sim-build-base)
 #
 # Incremental rebuild (formula change, no Homebrew reinstall):
@@ -54,15 +54,15 @@ RUN cd /home/linuxbrew && \
     git commit -m "patch local urls"
 
 # Tap from local git repo
-RUN HOMEBREW_NO_AUTO_UPDATE=1 brew tap earlbear/tap /home/linuxbrew/tap
+RUN HOMEBREW_NO_AUTO_UPDATE=1 brew tap sudorev/tap /home/linuxbrew/tap
 
 # Install all non-Docker formulas:
 #   - sudodeck: Python venv CLI (tests the most complex formula)
-#   - earlbear-plugins: install-plugins.sh (plugins come from the GitHub marketplace)
+#   - sudoplugins: install-plugins.sh (plugins come from the GitHub marketplace)
 #   Docker-wrapped CLIs (sudojira, sudodocs, sudoshop) are NOT installed here
 #   because there's no Docker daemon — they're tested via the plugin binary path.
 RUN HOMEBREW_NO_AUTO_UPDATE=1 brew install --build-from-source \
-    earlbear/tap/sudodeck \
-    earlbear/tap/earlbear-plugins
+    sudorev/tap/sudodeck \
+    sudorev/tap/sudoplugins
 
 WORKDIR /workspace

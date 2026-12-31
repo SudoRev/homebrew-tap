@@ -13,7 +13,7 @@ RUN useradd -m -s /bin/bash linuxbrew && \
     echo 'linuxbrew ALL=(ALL) NOPASSWD:ALL' >> /etc/sudoers
 
 # Copy tap source into image (no GitHub auth required — build from repo root)
-# container build -f devcontainer/Dockerfile -t earlbear-cowork:local .
+# container build -f devcontainer/Dockerfile -t cowork:local .
 COPY --chown=linuxbrew:linuxbrew . /tmp/tap-src/
 
 USER linuxbrew
@@ -56,13 +56,13 @@ RUN cd /home/linuxbrew && \
     git commit -m "patch local urls"
 
 # Tap from local git repo (no network auth required)
-RUN HOMEBREW_NO_AUTO_UPDATE=1 brew tap earlbear/tap /home/linuxbrew/tap
+RUN HOMEBREW_NO_AUTO_UPDATE=1 brew tap sudorev/tap /home/linuxbrew/tap
 
 # Install non-Docker formulas only (no Docker daemon in cowork container)
 # - sudodeck: Python venv orchestrator (the primary cowork tool)
-# - earlbear-plugins: installs install-plugins.sh (plugins come from the GitHub marketplace)
+# - sudoplugins: installs install-plugins.sh (plugins come from the GitHub marketplace)
 RUN HOMEBREW_NO_AUTO_UPDATE=1 brew install --build-from-source \
-    earlbear/tap/sudodeck \
-    earlbear/tap/earlbear-plugins
+    sudorev/tap/sudodeck \
+    sudorev/tap/sudoplugins
 
 WORKDIR /workspace

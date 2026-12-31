@@ -19,7 +19,7 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-CONTAINER_NAME="earlbear-plugin-test-$(date +%s)"
+CONTAINER_NAME="tap-plugin-test-$(date +%s)"
 UBUNTU_IMAGE="ubuntu:24.04"
 
 GREEN='\033[0;32m'; RED='\033[0;31m'; BLUE='\033[0;34m'; YELLOW='\033[0;33m'; NC='\033[0m'
@@ -135,7 +135,7 @@ sleep 2
 # ── Step 3: Verify ────────────────────────────────────────────────────────────
 
 echo ""
-echo "EarlBear Plugin Binary Smoke Tests (ubuntu:24.04 ARM64)"
+echo "SudoRev Plugin Binary Smoke Tests (ubuntu:24.04 ARM64)"
 echo "────────────────────────────────────────────────────────"
 
 check() {

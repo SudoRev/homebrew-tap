@@ -1,6 +1,6 @@
 # /add-formula
 
-Scaffold a new Homebrew formula for the `earlbear/tap` tap.
+Scaffold a new Homebrew formula for the `sudorev/tap` tap.
 
 ## Usage
 
@@ -23,7 +23,7 @@ Structure:
 
 Must create:
 1. `Formula/<name>.rb` — from docker template below
-2. `wrappers/<name>/wrapper.sh` — reads `~/.config/earlbear/.env`, runs `docker run --rm -v ... <name> <args>`
+2. `wrappers/<name>/wrapper.sh` — reads `~/.config/sudorev/.env`, runs `docker run --rm -v ... <name> <args>`
 
 ### `python-venv` — Python virtualenv formula
 Use when the CLI is a Python package using `Language::Python::Virtualenv` (sudodeck pattern).
@@ -39,7 +39,7 @@ Must create:
 1. `Formula/<name>.rb` — from python-venv template, with correct resource list from `src/<name>/pyproject.toml`
 
 ### `script` — Shell script formula
-Use for simple shell script wrappers (agent-cli, earlbear-plugins pattern).
+Use for simple shell script wrappers (agent-cli, sudoplugins pattern).
 
 Structure:
 - `install` block: install script files, chmod +x, symlink to bin
@@ -51,7 +51,7 @@ Structure:
 
 ```ruby
 class <ClassName> < Formula
-  desc "EarlBear <Name> CLI - Docker-wrapped <name>"
+  desc "SudoRev <Name> CLI - Docker-wrapped <name>"
   homepage "https://github.com/SudoRev/homebrew-tap"
   url "https://github.com/SudoRev/homebrew-tap/archive/refs/tags/v1.0.0.tar.gz"
   sha256 "0019dfc4b32d63c1392aa264aed2253c1e0c2fb09216f8e2cc269bbfb8bb49b5"
@@ -89,7 +89,7 @@ end
 class <ClassName> < Formula
   include Language::Python::Virtualenv
 
-  desc "EarlBear <Name> - <description>"
+  desc "SudoRev <Name> - <description>"
   homepage "https://github.com/SudoRev/homebrew-tap"
   url "https://github.com/SudoRev/homebrew-tap/archive/refs/tags/v1.0.0.tar.gz"
   sha256 "0019dfc4b32d63c1392aa264aed2253c1e0c2fb09216f8e2cc269bbfb8bb49b5"

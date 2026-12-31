@@ -1,6 +1,6 @@
 # Caching & Layer Strategy
 
-How the EarlBear validation infrastructure avoids slow re-setup on every run.
+How the SudoRev validation infrastructure avoids slow re-setup on every run.
 Applies to Tier 3 (Tart macOS VM) and Tier 5c (cowork-sim container).
 
 ---
@@ -39,15 +39,15 @@ rebuilds in ~1-2min when formulas or tap configuration changes.
 | Artifact | Name | What's in it |
 |---|---|---|
 | Raw base image | `ghcr.io/cirruslabs/macos-sequoia-base@sha256:2344190...` | Clean macOS (no Homebrew) — 6GB OCI image, pulled once |
-| Brew snapshot | `earlbear-brew-base` (local tart VM) | Raw base + Homebrew installed |
-| Test VM | `earlbear-test-<timestamp>` | Brew snapshot + local tap patched + earlbear installed (ephemeral) |
+| Brew snapshot | `brew-base` (local tart VM) | Raw base + Homebrew installed |
+| Test VM | `tap-test-<timestamp>` | Brew snapshot + local tap patched + sudotools installed (ephemeral) |
 
 ### How it works
 
 ```
 make tart-pull           # one-time: pull 6GB OCI base image → local tart cache
-make tart-build-base     # one-time: clone base → boot VM → install Homebrew → tart rename → earlbear-brew-base
-make validate-vm         # every run: clone earlbear-brew-base → rsync tap → patch → brew install → smoke tests → delete VM
+make tart-build-base     # one-time: clone base → boot VM → install Homebrew → tart rename → brew-base
+make validate-vm         # every run: clone brew-base → rsync tap → patch → brew install → smoke tests → delete VM
 ```
 
 `tart clone` from a local image takes ~5s. The test VM is always deleted on exit
@@ -73,8 +73,8 @@ SKIP_DELETE=1 make validate-vm         # keep test VM alive after test for debug
 | Artifact | Size | Lives at |
 |---|---|---|
 | Raw OCI base image | ~6GB | `~/.tart/cache/` |
-| `earlbear-brew-base` snapshot | ~28GB | `~/.tart/vms/earlbear-brew-base/` |
-| Test VM (ephemeral) | ~28GB | `~/.tart/vms/earlbear-test-*/` — deleted on exit |
+| `brew-base` snapshot | ~28GB | `~/.tart/vms/brew-base/` |
+| Test VM (ephemeral) | ~28GB | `~/.tart/vms/tap-test-*/` — deleted on exit |
 
 Total committed disk: ~34GB. The test VM is ephemeral — it's only allocated during
 the ~7min test window and deleted when done.
@@ -88,18 +88,18 @@ the ~7min test window and deleted when done.
 | Image | Tag | What's in it |
 |---|---|---|
 | Ubuntu base | `ubuntu:24.04` | Pulled automatically by container runtime |
-| Linuxbrew base | `earlbear-cowork-base:local` | ubuntu + apt deps + Homebrew (linuxbrew) |
-| Sim image | `earlbear-cowork-sim:local` | Linuxbrew base + local tap patched + brew install sudodeck + earlbear-plugins |
+| Linuxbrew base | `cowork-base:local` | ubuntu + apt deps + Homebrew (linuxbrew) |
+| Sim image | `cowork-sim:local` | Linuxbrew base + local tap patched + brew install sudodeck + sudoplugins |
 
 ### How it works
 
 ```
-make cowork-sim-build-base    # one-time: build earlbear-cowork-base:local (~2min)
+make cowork-sim-build-base    # one-time: build cowork-base:local (~2min)
 make validate-cowork-sim      # every run: build sim layer on top of base (~1-2min) → run tests
 SKIP_BREW=1 make validate-cowork-sim  # skip sim rebuild entirely, reuse existing image (~30s)
 ```
 
-The sim layer (`Dockerfile`) uses `FROM earlbear-cowork-base:local` so the ~2min
+The sim layer (`Dockerfile`) uses `FROM cowork-base:local` so the ~2min
 linuxbrew install is never repeated. Only the tap + brew install steps run on rebuild.
 
 ### What gets rebuilt when
@@ -132,7 +132,7 @@ build layers. This is separate from the final stored images:
 
 ```
 buildkit container  ← intermediate layer cache, grows to 20-30GB over time, disposable
-stored images       ← earlbear-cowork-base:local, earlbear-cowork-sim:local (these persist)
+stored images       ← cowork-base:local, cowork-sim:local (these persist)
 ```
 
 `make clean-container-cache` stops and removes the buildkit container, freeing 20-30GB.
@@ -189,6 +189,6 @@ diverge, the snapshot was built from a different base than the test uses.
 
 No pinned digest — `ubuntu:24.04` is pulled by the container runtime. To upgrade:
 ```bash
-container image rm earlbear-cowork-base:local
+container image rm cowork-base:local
 make cowork-sim-build-base
 ```

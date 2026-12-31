@@ -4,7 +4,7 @@
 # What this tests:
 #   1. Fresh ubuntu:24.04 ARM64 container (no pre-installed tooling)
 #   2. Install Homebrew (linuxbrew) from scratch (NONINTERACTIVE)
-#   3. Tap earlbear/tap from the local repo (not GitHub)
+#   3. Tap sudorev/tap from the local repo (not GitHub)
 #   4. brew install sudodeck (Python venv formula — most complex formula)
 #   5. Mount each cowork-payload/<plugin>/ (shim + Linux builds) as a simulated
 #      cowork plugin directory
@@ -32,8 +32,8 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-CONTAINER_NAME="earlbear-cowork-sim-$(date +%s)"
-IMAGE_TAG="earlbear-cowork-sim:local"
+CONTAINER_NAME="cowork-sim-$(date +%s)"
+IMAGE_TAG="cowork-sim:local"
 UBUNTU_IMAGE="ubuntu:24.04"
 
 GREEN='\033[0;32m'; RED='\033[0;31m'; BLUE='\033[0;34m'; YELLOW='\033[0;33m'; NC='\033[0m'
@@ -93,8 +93,8 @@ else
     # Check whether the base image exists. If not, build it first (~2min one-time cost).
     # The base contains linuxbrew only; the sim image adds tap + brew install.
     # Splitting means formula changes only rebuild the sim layer, not linuxbrew.
-    BASE_IMAGE_TAG="earlbear-cowork-base:local"
-    if ! container image list 2>/dev/null | grep -q "earlbear-cowork-base"; then
+    BASE_IMAGE_TAG="cowork-base:local"
+    if ! container image list 2>/dev/null | grep -q "cowork-base"; then
         echo -e "${YELLOW}Base image ($BASE_IMAGE_TAG) not found — building it now (~2min, one-time).${NC}"
         echo    "    Tip: run 'make cowork-sim-build-base' once to pre-build this separately."
         container build \
@@ -105,7 +105,7 @@ else
         echo -e "${GREEN}✓ Base image built: $BASE_IMAGE_TAG${NC}"
     fi
 
-    echo    "    Building sim layer (tap + brew install sudodeck + earlbear-plugins)..."
+    echo    "    Building sim layer (tap + brew install sudodeck + sudoplugins)..."
     echo    "    Re-run with SKIP_BREW=1 to skip this step."
 
     container build \
@@ -202,10 +202,10 @@ sleep 3
 # ── Step 5: Smoke tests ───────────────────────────────────────────────────────
 
 echo ""
-echo "EarlBear Cowork Simulation Smoke Tests"
+echo "SudoRev Cowork Simulation Smoke Tests"
 echo "═══════════════════════════════════════════════════════════"
 echo "Container: $CONTAINER_NAME"
-echo "Image:     $IMAGE_TAG (ubuntu:24.04 + linuxbrew + earlbear tap)"
+echo "Image:     $IMAGE_TAG (ubuntu:24.04 + linuxbrew + sudorev tap)"
 echo "Plugins:   mounted at /mnt/<plugin>/"
 echo "Shim lib:  mounted at /mnt/.cowork-lib/shim.sh (stub)"
 echo ""

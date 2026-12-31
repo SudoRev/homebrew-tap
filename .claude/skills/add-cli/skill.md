@@ -1,6 +1,6 @@
 # /add-cli
 
-End-to-end guide for adding a new Python CLI to the EarlBear ecosystem: source,
+End-to-end guide for adding a new Python CLI to the SudoRev ecosystem: source,
 formula, cowork plugin, test harness, and release wiring — all in one pass.
 
 ## When to use
@@ -8,7 +8,7 @@ formula, cowork plugin, test harness, and release wiring — all in one pass.
 Use this skill when you have a new Python CLI in `earlbear-clis/` (or are about
 to write one) and you want it to be:
 
-- Installable on macOS via `brew install earlbear/tap/<cli>`
+- Installable on macOS via `brew install sudorev/tap/<cli>`
 - Callable inside Claude Desktop cowork sessions via a pre-compiled plugin binary
 - Covered by all validation tiers (audit → Docker → smoke → plugin binary → cowork)
 
@@ -52,7 +52,7 @@ Add a rsync block to `Makefile` → `sync-sources` target (keeping the existing
 rsync -a --delete \
     --exclude='tests/' --exclude='.venv/' --exclude='__pycache__/' \
     --exclude='*.pyc' --exclude='dist/' \
-    $(EARLBEAR_ROOT)/earlbear-clis/<cli>-cli/ src/<cli>/
+    $(SUDOREV_ROOT)/earlbear-clis/<cli>-cli/ src/<cli>/
 ```
 
 Then update the Source sync table in `CLAUDE.md`:
@@ -83,7 +83,7 @@ make validate-docker   # Tier 2: brew install in Docker (~5min)
 
 Add the formula to `validation/docker/Dockerfile`:
 ```dockerfile
-RUN brew install earlbear/tap/<cli>
+RUN brew install sudorev/tap/<cli>
 RUN test -x $(brew --prefix)/bin/<cli>   # smoke test
 ```
 
@@ -93,13 +93,13 @@ new CLI's `--help` must work with an empty settings file and no input.
 
 ---
 
-## Step 4 — Add to the earlbear meta-formula
+## Step 4 — Add to the sudotools meta-formula
 
-`Formula/earlbear.rb` is the one-liner setup entry point. Add the new CLI as a
+`Formula/sudotools.rb` is the one-liner setup entry point. Add the new CLI as a
 dependency:
 
 ```ruby
-depends_on "earlbear/tap/<cli>"
+depends_on "sudorev/tap/<cli>"
 ```
 
 ---
@@ -165,7 +165,7 @@ cowork_exec <cli> "$@"
 chmod +x bin/<cli>
 ```
 
-Common credential env var names used across EarlBear plugins:
+Common credential env var names used across SudoRev plugins:
 | CLI | Env var |
 |---|---|
 | sudojira | `JIRA_API_TOKEN` |
@@ -283,7 +283,7 @@ Whenever you add a new CLI, these files become stale and should be updated:
 |---|---|
 | `Makefile` | `sync-sources` block + `build-plugin-<cli>` target + `build-plugin-binaries` aggregate |
 | `Formula/<cli>.rb` | New formula |
-| `Formula/earlbear.rb` | New `depends_on` entry |
+| `Formula/sudotools.rb` | New `depends_on` entry |
 | `validation/docker/Dockerfile` | New `brew install` + smoke test line |
 | `validation/plugin-binaries/test.sh` | New CLI in the test loop |
 | `cowork-payload/<plugin-name>/` | Cowork shim + wheel bundle (the plugin itself stays in the marketplace repo) |

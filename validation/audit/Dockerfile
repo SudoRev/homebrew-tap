@@ -14,18 +14,18 @@ RUN cd /tmp/tap && \
     git -c user.email=audit@docker -c user.name=audit commit -q -m "tap snapshot"
 
 # Run brew style and audit (no network fetch needed for these). The tap must succeed:
-# without it brew audit cannot find any earlbear/tap formula. Homebrew 7 refuses to load
+# without it brew audit cannot find any sudorev/tap formula. Homebrew 7 refuses to load
 # formulas from a tap nobody has trusted, so trust it right after tapping.
-RUN HOMEBREW_NO_AUTO_UPDATE=1 brew tap earlbear/tap /tmp/tap && \
-    brew trust earlbear/tap && \
+RUN HOMEBREW_NO_AUTO_UPDATE=1 brew tap sudorev/tap /tmp/tap && \
+    brew trust sudorev/tap && \
     echo "==> Running brew style..." && \
     brew style /tmp/tap/Formula/*.rb && \
     echo "==> Running brew audit..." && \
-    HOMEBREW_NO_AUTO_UPDATE=1 brew audit --skip-style earlbear/tap/sudojira \
-               earlbear/tap/sudodocs \
-               earlbear/tap/sudoshop \
-               earlbear/tap/sudodeck \
-               earlbear/tap/agent-cli \
-               earlbear/tap/earlbear-plugins \
-               earlbear/tap/earlbear && \
+    HOMEBREW_NO_AUTO_UPDATE=1 brew audit --skip-style sudorev/tap/sudojira \
+               sudorev/tap/sudodocs \
+               sudorev/tap/sudoshop \
+               sudorev/tap/sudodeck \
+               sudorev/tap/agent-cli \
+               sudorev/tap/sudoplugins \
+               sudorev/tap/sudotools && \
     echo "✓ All formulas pass audit and style"

@@ -100,7 +100,7 @@ Rules are checked in order, first match wins. `match` is a contiguous token subs
 
 ---
 
-## Building Cowork-Compatible Skills for EarlBear
+## Building Cowork-Compatible Skills for SudoRev
 
 ### The problem with `brew install`
 
@@ -115,7 +115,7 @@ Rules are checked in order, first match wins. `match` is a contiguous token subs
 Compile your CLI for both `aarch64-linux` (Apple Silicon) and `x86_64-linux` (Intel) and ship them as plugin binaries. The `cowork_exec` shim dispatches to the right one.
 
 ```
-earlbear-jira-plugin/
+jira-plugin/
 ├── .claude-plugin/
 │   └── plugin.json
 └── bin/
@@ -129,7 +129,7 @@ For Python CLIs (like `sudodeck`): use PyInstaller to produce a single-file bina
 
 Cowork plugins receive credentials via env vars injected by Claude Desktop (user connects the plugin in Settings → Plugins). Declare what token your plugin needs in `plugin.json` and check for it with `cowork_require_token`.
 
-Our existing `~/.config/earlbear/.env` pattern does NOT work inside the VM — the config dir is not mounted. Credentials must come through the plugin OAuth flow.
+Our existing `~/.config/sudorev/.env` pattern does NOT work inside the VM — the config dir is not mounted. Credentials must come through the plugin OAuth flow.
 
 ### Testing cowork-compatible plugins
 
@@ -222,6 +222,6 @@ Our `devcontainer/` + `make validate-cowork` are **separate** from Claude's inte
 |---|---|---|
 | Runtime | Apple Virtualization.framework via `coworkd` | `apple/container` CLI |
 | Image | `claudevm.bundle` (shipped with Claude Desktop) | `devcontainer/Dockerfile` |
-| Purpose | Claude Code sessions inside Claude Desktop | EarlBear tooling environment |
+| Purpose | Claude Code sessions inside Claude Desktop | SudoRev tooling environment |
 | Access | Via MCP (`mcp__cowork__*` tools) | `container exec` / `container run` |
 | Installs tooling via | Pre-compiled binaries in plugin `bin/` | Homebrew formulas |

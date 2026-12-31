@@ -12,7 +12,7 @@
 # formula's bin/ folder, so renaming formulas or commands needs no edit here.
 #
 # The test controls what each command sees: standard input is empty, each run has a time limit,
-# EARLBEAR_CONFIG_DIR points at a scratch folder holding an empty settings file, and a stand-in
+# SUDOREV_CONFIG_DIR points at a scratch folder holding an empty settings file, and a stand-in
 # `security` that finds nothing is first on PATH. So no command reads real credentials (agent-cli
 # reads the Keychain before it looks at --help), and none can write the real settings file (the
 # old set-up wizard ran, and touched it, on --help).
@@ -82,10 +82,10 @@ run_one() {
     local out="$1"; shift
     : > "$work/config/.env"   # a fresh, empty settings file for every command
     # agent-cli prefers JIRA_* set in the shell, and the sudojira wrapper forwards them into the
-    # container when EBJIRA_USE_SHELL_SETTINGS=1. Clear all five so only the empty .env is read.
-    EARLBEAR_CONFIG_DIR="$work/config" PATH="$work/bin:$PATH" \
+    # container when SUDOJIRA_USE_SHELL_SETTINGS=1. Clear all five so only the empty .env is read.
+    SUDOREV_CONFIG_DIR="$work/config" PATH="$work/bin:$PATH" \
         env -u JIRA_BASE_URL -u JIRA_USER_EMAIL -u JIRA_PROJECT -u JIRA_API_TOKEN \
-            -u EBJIRA_USE_SHELL_SETTINGS \
+            -u SUDOJIRA_USE_SHELL_SETTINGS \
         perl -e '
             my $t = shift;
             my $pid = fork() // die "fork: $!\n";
