@@ -18,7 +18,7 @@ The repo is currently private. Three ways to tap it:
 
 ```bash
 # Clone the repo once
-git clone git@github.com:EarlBear/homebrew-tap.git ~/homebrew-earlbear
+git clone git@github.com:SudoRev/homebrew-tap.git ~/homebrew-earlbear
 
 # Tap from the local path — works without any GitHub auth
 brew tap earlbear/tap ~/homebrew-earlbear
@@ -34,7 +34,7 @@ brew upgrade earlbear/tap/ebdeck
 **Option B — SSH (requires SSH key with repo access)**
 
 ```bash
-brew tap earlbear/tap git@github.com:EarlBear/homebrew-tap.git
+brew tap earlbear/tap git@github.com:SudoRev/homebrew-tap.git
 brew install earlbear/tap/ebdeck
 ```
 
@@ -43,11 +43,11 @@ brew install earlbear/tap/ebdeck
 ```bash
 # Set token in env or embed in URL (never commit the token)
 HOMEBREW_GITHUB_API_TOKEN=ghp_... brew tap earlbear/tap \
-  https://github.com/EarlBear/homebrew-tap
+  https://github.com/SudoRev/homebrew-tap
 brew install earlbear/tap/ebdeck
 ```
 
-> If the repo is ever made public, `brew tap earlbear/tap https://github.com/EarlBear/homebrew-tap` will work without any auth.
+> If the repo is ever made public, `brew tap earlbear/tap https://github.com/SudoRev/homebrew-tap` will work without any auth.
 
 ## Individual formulas
 

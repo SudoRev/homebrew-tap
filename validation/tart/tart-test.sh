@@ -227,7 +227,7 @@ echo "Local tarball for $TAG, sha256: $LOCAL_SHA"
 
 for f in ~/tap-src/Formula/*.rb; do
     sed -i '' \
-        "s|url \"https://github.com/EarlBear/homebrew-tap/archive/refs/tags/v[0-9][0-9.]*\.tar\.gz\"|url \"$LOCAL_URL\"|g" \
+        "s|url \"https://github.com/SudoRev/homebrew-tap/archive/refs/tags/v[0-9][0-9.]*\.tar\.gz\"|url \"$LOCAL_URL\"|g" \
         "$f"
     awk -v sha="$LOCAL_SHA" -v url="$LOCAL_URL" \
         'index($0, url){found=1}

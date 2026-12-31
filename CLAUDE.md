@@ -33,7 +33,7 @@ EarlBear Homebrew tap — Mac installer for all EarlBear CLI tooling.
 To update the cask after a new installer release: see `/release` skill Path B, or run:
 ```bash
 # Download new DMG, compute sha256, patch Casks/earlbear-installer.rb
-curl -sL https://github.com/EarlBear/apps/releases/download/installer-vX.Y.Z/EarlBear-Installer-X.Y.Z.dmg \
+curl -sL https://github.com/SudoRev/apps/releases/download/installer-vX.Y.Z/EarlBear-Installer-X.Y.Z.dmg \
   -o /tmp/installer.dmg && shasum -a 256 /tmp/installer.dmg
 # Then edit Casks/earlbear-installer.rb: version + sha256
 ```

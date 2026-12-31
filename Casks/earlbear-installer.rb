@@ -2,10 +2,10 @@ cask "earlbear-installer" do
   version "1.1.0"
   sha256 "6e10f8c1f28faa1e805895079ef49ec1da28225c33d858845e658e2935378d62"
 
-  url "https://github.com/EarlBear/apps/releases/download/installer-v#{version}/EarlBear-Installer-#{version}.dmg"
+  url "https://github.com/SudoRev/apps/releases/download/installer-v#{version}/EarlBear-Installer-#{version}.dmg"
   name "EarlBear Installer"
   desc "One-click setup wizard for EarlBear developer tooling on macOS"
-  homepage "https://github.com/EarlBear/apps"
+  homepage "https://github.com/SudoRev/apps"
 
   # Minimum macOS 12 (Monterey) — enforced in install.sh too
   depends_on macos: ">= :monterey"

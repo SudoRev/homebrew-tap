@@ -44,7 +44,7 @@ RUN cd /home/linuxbrew && \
     LOCAL_SHA=$(sha256sum "/home/linuxbrew/tap-$TAG.tar.gz" | awk '{print $1}') && \
     for f in /home/linuxbrew/tap/Formula/*.rb; do \
       sed -i \
-        -e "s|url \"https://github.com/EarlBear/homebrew-tap/archive/refs/tags/v[0-9][0-9.]*\.tar\.gz\"|url \"$LOCAL_URL\"|g" \
+        -e "s|url \"https://github.com/SudoRev/homebrew-tap/archive/refs/tags/v[0-9][0-9.]*\.tar\.gz\"|url \"$LOCAL_URL\"|g" \
         "$f"; \
       awk -v sha="$LOCAL_SHA" -v url="$LOCAL_URL" \
         'index($0, url){found=1} \

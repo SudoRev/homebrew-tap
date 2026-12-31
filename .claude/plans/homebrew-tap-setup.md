@@ -26,7 +26,7 @@ Local path: `/Users/omareid/Workspace/git/earlbear-homebrew` (already exists, em
 
 Users tap with:
 ```bash
-brew tap earlbear/tap https://github.com/EarlBear/homebrew-tap
+brew tap earlbear/tap https://github.com/SudoRev/homebrew-tap
 ```
 
 ---
@@ -154,8 +154,8 @@ Each formula follows this pattern:
 ```ruby
 class Ebjira < Formula
   desc "EarlBear Jira CLI — Docker-wrapped ebjira"
-  homepage "https://github.com/EarlBear/homebrew-tap"
-  url "https://github.com/EarlBear/homebrew-tap/archive/refs/tags/v1.0.0.tar.gz"
+  homepage "https://github.com/SudoRev/homebrew-tap"
+  url "https://github.com/SudoRev/homebrew-tap/archive/refs/tags/v1.0.0.tar.gz"
   sha256 "..."
   license "MIT"
 
@@ -261,7 +261,7 @@ class Earlbear < Formula
         earlbear-setup
 
       Or manually create: ~/.config/earlbear/.env
-      See: https://github.com/EarlBear/homebrew-tap#credentials
+      See: https://github.com/SudoRev/homebrew-tap#credentials
     EOS
   end
 end
@@ -283,7 +283,7 @@ ENV PATH="/home/linuxbrew/.linuxbrew/bin:$PATH"
 
 # Tap earlbear and install non-Docker formulas
 # (ebjira/ebdocs/ebshop skipped — no Docker daemon in cowork)
-RUN brew tap earlbear/tap https://github.com/EarlBear/homebrew-tap && \
+RUN brew tap earlbear/tap https://github.com/SudoRev/homebrew-tap && \
     brew install earlbear/tap/ebdeck \
                  earlbear/tap/agent-cli \
                  earlbear/tap/earlbear-plugins
@@ -386,7 +386,7 @@ sleep 30
 echo "==> Installing Homebrew + tap in VM..."
 tart exec "$VM_NAME" -- /bin/bash -c "
   /bin/bash -c \"\$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)\"
-  brew tap earlbear/tap https://github.com/EarlBear/homebrew-tap
+  brew tap earlbear/tap https://github.com/SudoRev/homebrew-tap
   brew install earlbear
 "
 

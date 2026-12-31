@@ -1,7 +1,7 @@
 class Ebshop < Formula
   desc "EarlBear Shopify CLI - Docker-wrapped ebshop"
-  homepage "https://github.com/EarlBear/homebrew-tap"
-  url "https://github.com/EarlBear/homebrew-tap/archive/refs/tags/v1.2.0.tar.gz"
+  homepage "https://github.com/SudoRev/homebrew-tap"
+  url "https://github.com/SudoRev/homebrew-tap/archive/refs/tags/v1.2.0.tar.gz"
   sha256 "1613bb363d5106328b1837dc6eced11020200b93474baa0015972e99e78d1a74"
   license "MIT"
 

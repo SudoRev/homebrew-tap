@@ -79,7 +79,7 @@ and uploads plugin binaries.
 Wait ~30s for the GitHub tarball to be available, then:
 
 ```bash
-curl -sL https://github.com/EarlBear/homebrew-tap/archive/refs/tags/vVERSION.tar.gz \
+curl -sL https://github.com/SudoRev/homebrew-tap/archive/refs/tags/vVERSION.tar.gz \
   -o /tmp/tap-vVERSION.tar.gz
 NEW_SHA=$(shasum -a 256 /tmp/tap-vVERSION.tar.gz | awk '{print $1}')
 echo "sha256: $NEW_SHA"
@@ -127,7 +127,7 @@ gh release view --repo EarlBear/apps installer-vNEW_VERSION --json assets \
 
 ```bash
 NEW_INSTALLER_VERSION="1.0.1"   # the new version
-DMG_URL="https://github.com/EarlBear/apps/releases/download/installer-v${NEW_INSTALLER_VERSION}/EarlBear-Installer-${NEW_INSTALLER_VERSION}.dmg"
+DMG_URL="https://github.com/SudoRev/apps/releases/download/installer-v${NEW_INSTALLER_VERSION}/EarlBear-Installer-${NEW_INSTALLER_VERSION}.dmg"
 
 curl -sL "$DMG_URL" -o "/tmp/EarlBear-Installer-${NEW_INSTALLER_VERSION}.dmg"
 NEW_SHA=$(shasum -a 256 "/tmp/EarlBear-Installer-${NEW_INSTALLER_VERSION}.dmg" | awk '{print $1}')
