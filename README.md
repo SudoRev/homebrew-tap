@@ -7,7 +7,7 @@ EarlBear Homebrew tap — install all EarlBear CLI tools on a Mac in one command
 ```bash
 # If you have this repo cloned locally (works whether repo is public or private):
 brew tap earlbear/tap /path/to/homebrew-earlbear
-brew install earlbear/tap/ebdeck
+brew install earlbear/tap/sudodeck
 ```
 
 ## Private repo access
@@ -22,20 +22,20 @@ git clone git@github.com:SudoRev/homebrew-tap.git ~/homebrew-earlbear
 
 # Tap from the local path — works without any GitHub auth
 brew tap earlbear/tap ~/homebrew-earlbear
-brew install earlbear/tap/ebdeck
+brew install earlbear/tap/sudodeck
 ```
 
 To update formulas later:
 ```bash
 cd ~/homebrew-earlbear && git pull
-brew upgrade earlbear/tap/ebdeck
+brew upgrade earlbear/tap/sudodeck
 ```
 
 **Option B — SSH (requires SSH key with repo access)**
 
 ```bash
 brew tap earlbear/tap git@github.com:SudoRev/homebrew-tap.git
-brew install earlbear/tap/ebdeck
+brew install earlbear/tap/sudodeck
 ```
 
 **Option C — HTTPS with PAT (requires GitHub token with `repo` scope)**
@@ -44,7 +44,7 @@ brew install earlbear/tap/ebdeck
 # Set token in env or embed in URL (never commit the token)
 HOMEBREW_GITHUB_API_TOKEN=ghp_... brew tap earlbear/tap \
   https://github.com/SudoRev/homebrew-tap
-brew install earlbear/tap/ebdeck
+brew install earlbear/tap/sudodeck
 ```
 
 > If the repo is ever made public, `brew tap earlbear/tap https://github.com/SudoRev/homebrew-tap` will work without any auth.
@@ -53,17 +53,17 @@ brew install earlbear/tap/ebdeck
 
 | Formula | Status | Purpose |
 |---|---|---|
-| `ebdeck` | ✓ validated | Deck generator (Python + Docker) |
-| `ebjira` | ✓ validated | Jira CLI (Docker-wrapped) |
+| `sudodeck` | ✓ validated | Deck generator (Python + Docker) |
+| `sudojira` | ✓ validated | Jira CLI (Docker-wrapped) |
 | `earlbear-plugins` | ✓ validated | Installs the Claude plugins from the GitHub marketplace |
-| `ebtranscripts` | ✓ validated | Transcript telemetry (Python venv) |
-| `ebdocs` | in progress | Google Docs CLI |
-| `ebshop` | in progress | Shopify CLI |
+| `sudotranscripts` | ✓ validated | Transcript telemetry (Python venv) |
+| `sudodocs` | in progress | Google Docs CLI |
+| `sudoshop` | in progress | Shopify CLI |
 | `agent-cli` | in progress | Cloud agent admin |
 
 ```bash
-brew install earlbear/tap/ebdeck
-brew install earlbear/tap/ebjira
+brew install earlbear/tap/sudodeck
+brew install earlbear/tap/sudojira
 brew install earlbear/tap/earlbear-plugins
 ```
 
@@ -109,7 +109,7 @@ container run --rm -it \
 make validate-cowork
 ```
 
-Inside the container, `ebdeck` and `earlbear-plugins` are pre-installed. Credentials are mounted read-only from `~/.config/earlbear/.env` on your Mac.
+Inside the container, `sudodeck` and `earlbear-plugins` are pre-installed. Credentials are mounted read-only from `~/.config/earlbear/.env` on your Mac.
 
 ## Development
 

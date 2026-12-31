@@ -54,11 +54,11 @@ RUN brew update
 RUN HOMEBREW_NO_AUTO_UPDATE=1 brew tap earlbear/tap /home/linuxbrew/tap && \
     brew trust earlbear/tap
 
-# Install ebdeck (Python venv formula — no Docker required)
-RUN HOMEBREW_NO_AUTO_UPDATE=1 brew install earlbear/tap/ebdeck
+# Install sudodeck (Python venv formula — no Docker required)
+RUN HOMEBREW_NO_AUTO_UPDATE=1 brew install earlbear/tap/sudodeck
 
-# Install ebtranscripts (Python venv formula — no Docker required)
-RUN HOMEBREW_NO_AUTO_UPDATE=1 brew install earlbear/tap/ebtranscripts
+# Install sudotranscripts (Python venv formula — no Docker required)
+RUN HOMEBREW_NO_AUTO_UPDATE=1 brew install earlbear/tap/sudotranscripts
 
 # Install earlbear-plugins (shell script formula — installs the plugin installer only)
 RUN HOMEBREW_NO_AUTO_UPDATE=1 brew install earlbear/tap/earlbear-plugins && \
@@ -67,16 +67,16 @@ RUN HOMEBREW_NO_AUTO_UPDATE=1 brew install earlbear/tap/earlbear-plugins && \
 
 # Install the Docker-wrapped formulas. They have no post_install: the wrapper
 # builds its Docker image on first run, so no Docker daemon is needed here.
-RUN HOMEBREW_NO_AUTO_UPDATE=1 brew install earlbear/tap/ebjira 2>&1 && \
-    test -x "$(brew --prefix)/bin/ebjira" && echo "✓ ebjira wrapper installed"
+RUN HOMEBREW_NO_AUTO_UPDATE=1 brew install earlbear/tap/sudojira 2>&1 && \
+    test -x "$(brew --prefix)/bin/sudojira" && echo "✓ sudojira wrapper installed"
 
-RUN HOMEBREW_NO_AUTO_UPDATE=1 brew install earlbear/tap/ebdocs 2>&1 && \
-    test -x "$(brew --prefix)/bin/ebdocs" && echo "✓ ebdocs wrapper installed"
+RUN HOMEBREW_NO_AUTO_UPDATE=1 brew install earlbear/tap/sudodocs 2>&1 && \
+    test -x "$(brew --prefix)/bin/sudodocs" && echo "✓ sudodocs wrapper installed"
 
-RUN HOMEBREW_NO_AUTO_UPDATE=1 brew install earlbear/tap/ebshop 2>&1 && \
-    test -x "$(brew --prefix)/bin/ebshop" && echo "✓ ebshop wrapper installed"
+RUN HOMEBREW_NO_AUTO_UPDATE=1 brew install earlbear/tap/sudoshop 2>&1 && \
+    test -x "$(brew --prefix)/bin/sudoshop" && echo "✓ sudoshop wrapper installed"
 
-# Install agent-cli (shell script, depends on ebjira)
+# Install agent-cli (shell script, depends on sudojira)
 RUN HOMEBREW_NO_AUTO_UPDATE=1 brew install earlbear/tap/agent-cli 2>&1 && \
     echo "✓ agent-cli installed"
 
@@ -85,9 +85,9 @@ RUN HOMEBREW_NO_AUTO_UPDATE=1 brew install earlbear/tap/earlbear 2>&1 && \
     echo "✓ earlbear meta-formula installed"
 
 # Smoke tests
-RUN ebdeck --help && echo "✓ ebdeck smoke test passed"
-RUN test -x "$(brew --prefix)/bin/ebdocs" && echo "✓ ebdocs binary present"
-RUN test -x "$(brew --prefix)/bin/ebshop" && echo "✓ ebshop binary present"
+RUN sudodeck --help && echo "✓ sudodeck smoke test passed"
+RUN test -x "$(brew --prefix)/bin/sudodocs" && echo "✓ sudodocs binary present"
+RUN test -x "$(brew --prefix)/bin/sudoshop" && echo "✓ sudoshop binary present"
 RUN test -x "$(brew --prefix)/bin/agent-cli" && echo "✓ agent-cli binary present"
 RUN test -x "$(brew --prefix)/bin/earlbear-setup" && echo "✓ earlbear-setup binary present"
 

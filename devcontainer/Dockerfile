@@ -59,10 +59,10 @@ RUN cd /home/linuxbrew && \
 RUN HOMEBREW_NO_AUTO_UPDATE=1 brew tap earlbear/tap /home/linuxbrew/tap
 
 # Install non-Docker formulas only (no Docker daemon in cowork container)
-# - ebdeck: Python venv orchestrator (the primary cowork tool)
+# - sudodeck: Python venv orchestrator (the primary cowork tool)
 # - earlbear-plugins: installs install-plugins.sh (plugins come from the GitHub marketplace)
 RUN HOMEBREW_NO_AUTO_UPDATE=1 brew install --build-from-source \
-    earlbear/tap/ebdeck \
+    earlbear/tap/sudodeck \
     earlbear/tap/earlbear-plugins
 
 WORKDIR /workspace

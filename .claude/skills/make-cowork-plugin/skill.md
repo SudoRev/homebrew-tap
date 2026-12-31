@@ -8,7 +8,7 @@ Guide for converting an EarlBear Claude plugin to work inside the Claude Desktop
 |---|---|
 | **Claude plugin** | A `.claude-plugin/` package that adds skills + MCP tools to Claude. Lives in the marketplace. |
 | **Skill** | A prompt file inside a plugin (`skills/<name>.md`) that gives Claude domain knowledge and a workflow. Skills are just prompts — they don't execute code directly. |
-| **CLI** | A binary (`ebjira`, `ebdeck`, etc.) that a skill tells Claude to call via the Bash tool. |
+| **CLI** | A binary (`sudojira`, `sudodeck`, etc.) that a skill tells Claude to call via the Bash tool. |
 | **Cowork VM** | The Linux ARM64 VM that Claude Code sessions run inside. No Docker daemon. No Homebrew at install time. |
 | **Cowork shim** | A bash wrapper in `plugin/bin/<cli-name>` that handles arch dispatch + credential injection + permission gating before calling the real binary. |
 
@@ -40,7 +40,7 @@ my-plugin/
 ```json
 {
   "name": "jira-manager",
-  "description": "Create and manage Jira issues via ebjira CLI.",
+  "description": "Create and manage Jira issues via sudojira CLI.",
   "version": "1.0.0",
   "author": { "name": "Omar Eid" },
   "license": "MIT",
@@ -82,8 +82,8 @@ cowork_require_token JIRA_API_TOKEN
 # Gate dangerous operations through permission bridge
 cowork_gate "$@"
 
-# Arch dispatch: picks bin/ebjira-aarch64-linux or bin/ebjira-x86_64-linux
-cowork_exec ebjira "$@"
+# Arch dispatch: picks bin/sudojira-aarch64-linux or bin/sudojira-x86_64-linux
+cowork_exec sudojira "$@"
 ```
 
 ### The three shim helpers (source: `cowork-plugin-shim.sh` in Claude.app)
@@ -103,7 +103,7 @@ Finds `bin/<prefix>-aarch64-linux*` or `bin/<prefix>-x86_64-linux*` based on `un
 
 This is the hard part. The binary must run inside the VM with zero external dependencies.
 
-### Option A — PyInstaller (Python CLIs like ebdeck)
+### Option A — PyInstaller (Python CLIs like sudodeck)
 
 PyInstaller bundles the Python interpreter + all pip dependencies into a single self-contained binary. No pip, no Python required at runtime.
 
@@ -113,17 +113,17 @@ pip install pyinstaller
 
 # Build for ARM64 (run on Apple Silicon or use cross-compilation)
 pyinstaller --onefile \
-  --name ebdeck-aarch64-linux \
-  src/ebdeck/main.py
+  --name sudodeck-aarch64-linux \
+  src/sudodeck/main.py
 
 # Build for x86_64
 # (requires an x86_64 Linux machine or Docker cross-build)
 pyinstaller --onefile \
-  --name ebdeck-x86_64-linux \
-  src/ebdeck/main.py
+  --name sudodeck-x86_64-linux \
+  src/sudodeck/main.py
 ```
 
-**Result**: `dist/ebdeck-aarch64-linux` (~15-50MB), zero runtime deps.
+**Result**: `dist/sudodeck-aarch64-linux` (~15-50MB), zero runtime deps.
 
 **Cross-compilation**: PyInstaller cannot cross-compile in one step. Use:
 - Docker: `docker run --platform linux/amd64 python:3.11 pyinstaller --onefile ...`
@@ -151,7 +151,7 @@ If static linking isn't feasible, ship shared libraries alongside the binary and
 
 ### What CANNOT work in the cowork VM
 
-- **Docker-wrapped CLIs** (`ebjira`, `ebdocs`, `ebshop` in current form) — there is no Docker daemon in the VM. These must be rewritten as native binaries.
+- **Docker-wrapped CLIs** (`sudojira`, `sudodocs`, `sudoshop` in current form) — there is no Docker daemon in the VM. These must be rewritten as native binaries.
 - **Homebrew formulas** — `brew install` is not run at plugin load time.
 - **`~/.config/earlbear/.env`** — the user's config dir is not mounted. Credentials must come via OAuth token injection (see below).
 
@@ -185,7 +185,7 @@ Using `jira-manager` as the example:
 
 ### 1. Add `confirm` rules to `plugin.json`
 
-Identify which `ebjira` subcommands are destructive. Add confirm rules:
+Identify which `sudojira` subcommands are destructive. Add confirm rules:
 
 ```json
 "confirm": [
@@ -195,7 +195,7 @@ Identify which `ebjira` subcommands are destructive. Add confirm rules:
 ]
 ```
 
-### 2. Write the shim (`bin/ebjira`)
+### 2. Write the shim (`bin/sudojira`)
 
 ```bash
 #!/bin/bash
@@ -207,11 +207,11 @@ done
 source "$_mnt/.cowork-lib/shim.sh"
 cowork_require_token JIRA_API_TOKEN
 cowork_gate "$@"
-cowork_exec ebjira "$@"
+cowork_exec sudojira "$@"
 ```
 
 ```bash
-chmod +x bin/ebjira
+chmod +x bin/sudojira
 ```
 
 ### 3. Build and validate the binaries
@@ -220,13 +220,13 @@ Use the Makefile targets — they handle `binutils`, `apt-get`, `pip install .`,
 
 ```bash
 # Build aarch64-linux only (Apple Silicon VM — the common case)
-make build-plugin-ebjira SKIP_AMD=1
+make build-plugin-sudojira SKIP_AMD=1
 
 # Build both arches
-make build-plugin-ebjira
+make build-plugin-sudojira
 
-# Output: cowork-payload/jira-manager/bin/ebjira-aarch64-linux (~19MB)
-#         cowork-payload/jira-manager/bin/ebjira-x86_64-linux  (~19MB)
+# Output: cowork-payload/jira-manager/bin/sudojira-aarch64-linux (~19MB)
+#         cowork-payload/jira-manager/bin/sudojira-x86_64-linux  (~19MB)
 ```
 
 Then prove the binary runs in the same environment as the cowork VM (Ubuntu 24.04 ARM64):
@@ -239,16 +239,16 @@ make validate-plugin-binaries
 SKIP_BUILD=1 make validate-plugin-binaries
 ```
 
-`make validate-plugin-binaries` is the definitive proof that the binary will work in the cowork VM. It runs `ebjira-aarch64-linux --help` inside a live `ubuntu:24.04` ARM64 container (via apple/container) and asserts no linker errors, no crashes.
+`make validate-plugin-binaries` is the definitive proof that the binary will work in the cowork VM. It runs `sudojira-aarch64-linux --help` inside a live `ubuntu:24.04` ARM64 container (via apple/container) and asserts no linker errors, no crashes.
 
 ### 4. Update the skill to use env vars
 
 In `skills/manage-jira.md`, replace any reference to `.env` file setup with:
-> Credentials are injected via JIRA_API_TOKEN env var (Claude Desktop OAuth). If not connected, `ebjira` will print "not connected — go to Settings → Plugins → jira-manager → Connect".
+> Credentials are injected via JIRA_API_TOKEN env var (Claude Desktop OAuth). If not connected, `sudojira` will print "not connected — go to Settings → Plugins → jira-manager → Connect".
 
 ### 5. Test in Claude Desktop (manual — Tier 6)
 
-Open a Claude Code cowork session, install the plugin, and run a skill that calls `ebjira`. Verify the permission card appears for destructive ops.
+Open a Claude Code cowork session, install the plugin, and run a skill that calls `sudojira`. Verify the permission card appears for destructive ops.
 
 This is the only step that can't be automated today — it requires Claude Desktop's MCP stack to be running. `make validate-plugin-binaries` is the closest automated equivalent.
 
@@ -260,13 +260,13 @@ This is the only step that can't be automated today — it requires Claude Deskt
 
 ```bash
 make build-plugin-binaries          # all four CLIs, both arches (~20min)
-make build-plugin-ebjira            # single CLI, both arches (~5min)
-make build-plugin-ebdocs
-make build-plugin-ebshop
-make build-plugin-ebdeck
+make build-plugin-sudojira            # single CLI, both arches (~5min)
+make build-plugin-sudodocs
+make build-plugin-sudoshop
+make build-plugin-sudodeck
 
-SKIP_ARM=1 make build-plugin-ebjira # aarch64 only (Apple Silicon VM)
-SKIP_AMD=1 make build-plugin-ebjira # x86_64 only
+SKIP_ARM=1 make build-plugin-sudojira # aarch64 only (Apple Silicon VM)
+SKIP_AMD=1 make build-plugin-sudojira # x86_64 only
 ```
 
 **How it works**: `apt-get install binutils` + `pip install .` (resolves `pyproject.toml` deps) → PyInstaller bundles the installed console script + all deps into a single `--onefile` binary. No standalone `main.py` needed.
@@ -292,11 +292,11 @@ The bash shim (no `-linux` suffix) is stored in regular git. Only the compiled b
 ### Validate
 
 ```bash
-make validate-plugin-binaries       # compile ebjira + run in ubuntu:24.04 ARM64 (~8min)
+make validate-plugin-binaries       # compile sudojira + run in ubuntu:24.04 ARM64 (~8min)
 SKIP_BUILD=1 make validate-plugin-binaries  # re-run container test only (~30s)
 ```
 
-This is the authoritative test that the binary is cowork-VM-compatible. It runs `ebjira-aarch64-linux --help` inside a live `ubuntu:24.04` ARM64 container (apple/container) and checks for clean exit, correct output, no linker errors.
+This is the authoritative test that the binary is cowork-VM-compatible. It runs `sudojira-aarch64-linux --help` inside a live `ubuntu:24.04` ARM64 container (apple/container) and checks for clean exit, correct output, no linker errors.
 
 ---
 
@@ -306,4 +306,4 @@ This is the authoritative test that the binary is cowork-VM-compatible. It runs 
 - `/Applications/Claude.app/Contents/Resources/cowork-plugin-shim.sh` — shim library source (well-commented)
 - `../earlbear-claude-plugin-marketplace/plugins/jira-manager/` — existing plugin to convert
 - `cowork-payload/jira-manager/` — its cowork shim and builds
-- `src/ebjira/` — CLI source to compile
+- `src/sudojira/` — CLI source to compile

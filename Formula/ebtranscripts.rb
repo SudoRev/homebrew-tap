@@ -178,12 +178,12 @@ class Ebtranscripts < Formula
   end
 
   def install
-    libexec.install "src/ebtranscripts"
+    libexec.install "src/sudotranscripts"
     venv = virtualenv_create(libexec/"venv", "python3.11")
     venv.pip_install resources
-    venv.pip_install_and_link libexec/"ebtranscripts"
-    # `ebtranscripts render` falls back to this console script when uvx is not on PATH;
-    # pip_install_and_link only links ebtranscripts' own scripts, so link it explicitly.
+    venv.pip_install_and_link libexec/"sudotranscripts"
+    # `sudotranscripts render` falls back to this console script when uvx is not on PATH;
+    # pip_install_and_link only links sudotranscripts' own scripts, so link it explicitly.
     bin.install_symlink libexec/"venv/bin/claude-code-transcripts"
   end
 
@@ -191,12 +191,12 @@ class Ebtranscripts < Formula
   # launchd starts services with only /usr/bin:/bin:/usr/sbin:/sbin on PATH; give it
   # Homebrew's bin so the sync can find gitleaks (its second-layer secret scan).
   service do
-    run [opt_bin/"ebtranscripts", "sync", "--quiet"]
+    run [opt_bin/"sudotranscripts", "sync", "--quiet"]
     environment_variables PATH: std_service_path_env
     run_type :interval
     interval 3600
-    log_path var/"log/ebtranscripts.log"
-    error_log_path var/"log/ebtranscripts.log"
+    log_path var/"log/sudotranscripts.log"
+    error_log_path var/"log/sudotranscripts.log"
   end
 
   def caveats
@@ -211,6 +211,6 @@ class Ebtranscripts < Formula
   end
 
   test do
-    assert_match "ebtranscripts", shell_output("#{bin}/ebtranscripts --help")
+    assert_match "sudotranscripts", shell_output("#{bin}/sudotranscripts --help")
   end
 end

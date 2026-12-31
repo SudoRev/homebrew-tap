@@ -100,9 +100,9 @@ echo "────────────────────────�
 # Homebrew runtime
 check "brew --version"                brew --version
 
-# ebdeck — primary cowork CLI
-check "ebdeck --help"                 ebdeck --help
-check "ebdeck binary at brew bin"     test -x /home/linuxbrew/.linuxbrew/bin/ebdeck
+# sudodeck — primary cowork CLI
+check "sudodeck --help"                 sudodeck --help
+check "sudodeck binary at brew bin"     test -x /home/linuxbrew/.linuxbrew/bin/sudodeck
 
 # earlbear-plugins formula
 check "brew list earlbear-plugins"    brew list --formula earlbear/tap/earlbear-plugins
@@ -118,10 +118,10 @@ check "PATH includes linuxbrew bin" \
     bash -c 'echo "$PATH" | grep -q /home/linuxbrew/.linuxbrew/bin'
 check "WORKDIR is /workspace"         bash -c 'test "$(pwd)" = /workspace'
 
-# Python toolchain (ebdeck venv dependency)
+# Python toolchain (sudodeck venv dependency)
 check "python3.11 available"          python3.11 --version
-check "ebdeck Python package importable" \
-    bash -c '/home/linuxbrew/.linuxbrew/opt/ebdeck/libexec/venv/bin/python -c "import ebdeck"'
+check "sudodeck Python package importable" \
+    bash -c '/home/linuxbrew/.linuxbrew/opt/sudodeck/libexec/venv/bin/python -c "import sudodeck"'
 
 # ── Results ───────────────────────────────────────────────────────────────────
 

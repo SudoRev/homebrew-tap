@@ -7,4 +7,4 @@ done
 source "$_mnt/.cowork-lib/shim.sh"
 cowork_require_token GOOGLE_OAUTH_TOKEN
 cowork_gate "$@"
-cowork_exec ebdocs "$@"
+cowork_exec sudodocs "$@"

@@ -7,4 +7,4 @@ done
 source "$_mnt/.cowork-lib/shim.sh"
 cowork_require_token SHOPIFY_ACCESS_TOKEN
 cowork_gate "$@"
-cowork_exec ebshop "$@"
+cowork_exec sudoshop "$@"

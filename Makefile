@@ -1,6 +1,6 @@
 .PHONY: help sync-sources bump-and-release release-plugin-wheels lfs-status install-hooks secret-scan-ci \
         validate validate-wrappers validate-audit validate-docker validate-smoke validate-vm tart-pull tart-build-base validate-cowork validate-plugin-wheels validate-cowork-sim cowork-sim-build-base \
-        build-plugin-wheels build-plugin-ebjira build-plugin-ebdocs build-plugin-ebshop build-plugin-ebdeck \
+        build-plugin-wheels build-plugin-sudojira build-plugin-sudodocs build-plugin-sudoshop build-plugin-sudodeck \
         clean clean-container-cache
 
 GREEN  := \033[0;32m
@@ -24,26 +24,26 @@ sync-sources: ## Copy latest CLI source from sibling repos into src/
 	rsync -a --delete \
 		--exclude='tests/' --exclude='.venv/' --exclude='__pycache__/' \
 		--exclude='*.pyc' --exclude='dist/' \
-		$(EARLBEAR_ROOT)/earlbear-clis/jira-cli/    src/ebjira/
+		$(EARLBEAR_ROOT)/earlbear-clis/jira-cli/    src/sudojira/
 	rsync -a --delete \
 		--exclude='tests/' --exclude='.venv/' --exclude='__pycache__/' \
 		--exclude='*.pyc' --exclude='dist/' \
-		$(EARLBEAR_ROOT)/earlbear-clis/gdocs-cli/   src/ebdocs/
+		$(EARLBEAR_ROOT)/earlbear-clis/gdocs-cli/   src/sudodocs/
 	rsync -a --delete \
 		--exclude='tests/' --exclude='.venv/' --exclude='__pycache__/' \
 		--exclude='*.pyc' --exclude='dist/' \
-		$(EARLBEAR_ROOT)/earlbear-clis/shopify-cli/ src/ebshop/
+		$(EARLBEAR_ROOT)/earlbear-clis/shopify-cli/ src/sudoshop/
 	rsync -a --delete \
 		--exclude='tests/' --exclude='.venv/' --exclude='__pycache__/' \
 		--exclude='*.pyc' --exclude='poc-figma/' --exclude='poc-marp/' \
 		--exclude='poc-pptx/' --exclude='poc-slidev/' --exclude='dist/' \
 		--exclude='assets/' --exclude='brands/' --exclude='content/' \
-		$(EARLBEAR_ROOT)/earlbear-clis/deck-cli/    src/ebdeck/
+		$(EARLBEAR_ROOT)/earlbear-clis/deck-cli/    src/sudodeck/
 	rsync -a --delete \
 		--exclude='tests/' --exclude='scripts/' --exclude='.venv/' --exclude='__pycache__/' \
 		--exclude='*.pyc' --exclude='dist/' --exclude='.transcript-preview/' \
 		--exclude='transcripts/' \
-		$(EARLBEAR_ROOT)/earlbear-clis/transcripts-cli/ src/ebtranscripts/
+		$(EARLBEAR_ROOT)/earlbear-clis/transcripts-cli/ src/sudotranscripts/
 	cp $(EARLBEAR_ROOT)/earlbear-claude-agent/bin/agent-cli src/agent-cli/agent-cli.sh
 	chmod +x src/agent-cli/agent-cli.sh
 	@echo "$(GREEN)✓ Sources synced$(NC)"
@@ -136,7 +136,7 @@ secret-scan-ci: ## Scan the commits after BASE for secrets, as the GitHub check 
 #
 # Usage:
 #   make build-plugin-wheels          # build wheels for all CLIs (~30s)
-#   make build-plugin-ebjira         # single CLI wheel
+#   make build-plugin-sudojira         # single CLI wheel
 
 define build-wheel  # $(1)=cli $(2)=plugin
 # Strategy: build the CLI wheel + all its transitive dependencies into a single
@@ -164,25 +164,25 @@ define build-wheel  # $(1)=cli $(2)=plugin
 	ls -lh *.whl *.zip
 endef
 
-build-plugin-ebjira: ## Build ebjira wheel for cowork (~30s)
-	$(call build-wheel,ebjira,jira-manager)
+build-plugin-sudojira: ## Build sudojira wheel for cowork (~30s)
+	$(call build-wheel,sudojira,jira-manager)
 
-build-plugin-ebdocs: ## Build ebdocs wheel for cowork (~30s)
-	$(call build-wheel,ebdocs,earlbear-docs-manager)
+build-plugin-sudodocs: ## Build sudodocs wheel for cowork (~30s)
+	$(call build-wheel,sudodocs,earlbear-docs-manager)
 
-build-plugin-ebshop: ## Build ebshop wheel for cowork (~30s)
-	$(call build-wheel,ebshop,shopify-manager)
+build-plugin-sudoshop: ## Build sudoshop wheel for cowork (~30s)
+	$(call build-wheel,sudoshop,shopify-manager)
 
-build-plugin-ebdeck: ## Build ebdeck wheel for cowork (~30s)
-	$(call build-wheel,ebdeck,deck-manager)
+build-plugin-sudodeck: ## Build sudodeck wheel for cowork (~30s)
+	$(call build-wheel,sudodeck,deck-manager)
 
-build-plugin-wheels: build-plugin-ebjira build-plugin-ebdocs build-plugin-ebshop build-plugin-ebdeck ## Build pure-Python wheels for all CLIs (~2min total)
+build-plugin-wheels: build-plugin-sudojira build-plugin-sudodocs build-plugin-sudoshop build-plugin-sudodeck ## Build pure-Python wheels for all CLIs (~2min total)
 
 # ── Validation ─────────────────────────────────────────────────────────────────
 
 validate-wrappers: ## Tier 0 — the Docker wrappers' own logic, with stand-in brew and docker (seconds, offline)
 	@echo "$(BLUE)==> Tier 0: Wrapper tests$(NC)"
-	bash validation/wrappers/test-ebjira-wrapper.sh
+	bash validation/wrappers/test-sudojira-wrapper.sh
 
 validate-audit: ## Tier 1 — brew audit + style in Docker (~30s)
 	@echo "$(BLUE)==> Tier 1: Formula audit$(NC)"
@@ -232,7 +232,7 @@ validate-vm: ## Tier 3 — full clean-room brew install from local source in Tar
 	}
 	bash validation/tart/tart-test.sh
 
-validate-plugin-wheels: ## Tier 5b — build wheel bundles for all 4 CLIs + run in ubuntu:24.04 ARM64 container (~5min, SKIP_BUILD=1 ~1min, CLI=ebjira for single)
+validate-plugin-wheels: ## Tier 5b — build wheel bundles for all 4 CLIs + run in ubuntu:24.04 ARM64 container (~5min, SKIP_BUILD=1 ~1min, CLI=sudojira for single)
 	@command -v docker >/dev/null 2>&1 || { \
 		echo "$(YELLOW)Docker not found — required for wheel build step.$(NC)"; \
 		exit 1; \
@@ -315,10 +315,10 @@ validate: ## Run tiers 0+1+2+4 (CI=1: +VM; COWORK=1: +cowork devcontainer; PLUGI
 clean: ## Remove Docker/container build cache and PyInstaller dist artifacts
 	docker rmi earlbear-audit earlbear-install-test 2>/dev/null || true
 	command -v container >/dev/null 2>&1 && container image rm earlbear-cowork-test:local 2>/dev/null || true
-	rm -rf src/ebjira/dist src/ebjira/build src/ebjira/*.spec \
-	       src/ebdocs/dist src/ebdocs/build src/ebdocs/*.spec \
-	       src/ebshop/dist src/ebshop/build src/ebshop/*.spec \
-	       src/ebdeck/dist src/ebdeck/build src/ebdeck/*.spec 2>/dev/null || true
+	rm -rf src/sudojira/dist src/sudojira/build src/sudojira/*.spec \
+	       src/sudodocs/dist src/sudodocs/build src/sudodocs/*.spec \
+	       src/sudoshop/dist src/sudoshop/build src/sudoshop/*.spec \
+	       src/sudodeck/dist src/sudodeck/build src/sudodeck/*.spec 2>/dev/null || true
 	@echo "$(GREEN)✓ Cleaned$(NC)"
 
 clean-container-cache: ## Remove stopped buildkit container (frees up ~20-30GB of build cache disk space)

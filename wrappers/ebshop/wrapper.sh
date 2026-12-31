@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# ebshop — wrapper installed by the Homebrew formula.
-# Proxies commands into the ebshop Docker container.
+# sudoshop — wrapper installed by the Homebrew formula.
+# Proxies commands into the sudoshop Docker container.
 #
 # Credentials: reads from $EARLBEAR_CONFIG_DIR/.env (default ~/.config/earlbear/.env)
 # Run `earlbear-setup` or create the file manually before first use.
@@ -17,10 +17,10 @@ if [ ! -f "$ENV_FILE" ]; then
 fi
 
 # Build image if it doesn't exist
-FORMULA_LIBEXEC="$(brew --cellar ebshop)/$(brew list --versions ebshop | awk '{print $2}')/libexec/ebshop"
-if ! docker image inspect ebshop >/dev/null 2>&1; then
-    echo '{"status": "building", "message": "Building ebshop Docker image (first run)..."}' >&2
-    docker build -t ebshop -q "$FORMULA_LIBEXEC" >&2
+FORMULA_LIBEXEC="$(brew --cellar sudoshop)/$(brew list --versions sudoshop | awk '{print $2}')/libexec/sudoshop"
+if ! docker image inspect sudoshop >/dev/null 2>&1; then
+    echo '{"status": "building", "message": "Building sudoshop Docker image (first run)..."}' >&2
+    docker build -t sudoshop -q "$FORMULA_LIBEXEC" >&2
 fi
 
 # Mount manifest
@@ -33,5 +33,5 @@ fi
 exec docker run --rm \
     --env-file "$ENV_FILE" \
     "${MOUNT_ARGS[@]+"${MOUNT_ARGS[@]}"}" \
-    ebshop \
+    sudoshop \
     "$@"

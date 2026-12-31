@@ -6,4 +6,4 @@ while [[ "$_mnt" != "/" && "$(basename "$_mnt")" != "mnt" ]]; do
 done
 source "$_mnt/.cowork-lib/shim.sh"
 cowork_gate "$@"
-cowork_exec ebdeck "$@"
+cowork_exec sudodeck "$@"

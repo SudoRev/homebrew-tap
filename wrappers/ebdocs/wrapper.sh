@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# ebdocs — wrapper installed by the Homebrew formula.
-# Proxies commands into the ebdocs Docker container.
+# sudodocs — wrapper installed by the Homebrew formula.
+# Proxies commands into the sudodocs Docker container.
 #
 # Credentials: reads from $EARLBEAR_CONFIG_DIR/.env (default ~/.config/earlbear/.env)
 # Run `earlbear-setup` or create the file manually before first use.
@@ -17,10 +17,10 @@ if [ ! -f "$ENV_FILE" ]; then
 fi
 
 # Build image if it doesn't exist
-FORMULA_LIBEXEC="$(brew --cellar ebdocs)/$(brew list --versions ebdocs | awk '{print $2}')/libexec/ebdocs"
-if ! docker image inspect ebdocs >/dev/null 2>&1; then
-    echo '{"status": "building", "message": "Building ebdocs Docker image (first run)..."}' >&2
-    docker build -t ebdocs -q "$FORMULA_LIBEXEC" >&2
+FORMULA_LIBEXEC="$(brew --cellar sudodocs)/$(brew list --versions sudodocs | awk '{print $2}')/libexec/sudodocs"
+if ! docker image inspect sudodocs >/dev/null 2>&1; then
+    echo '{"status": "building", "message": "Building sudodocs Docker image (first run)..."}' >&2
+    docker build -t sudodocs -q "$FORMULA_LIBEXEC" >&2
 fi
 
 # Resolve sync/content mount
@@ -41,12 +41,12 @@ fi
 THEME_MOUNT=()
 THEME_SRC="$EARLBEAR_CONFIG_DIR/theme.yaml"
 if [ -f "$THEME_SRC" ]; then
-    THEME_MOUNT=(-v "$THEME_SRC:/etc/ebdocs/theme.yaml:ro" -e "EBDOCS_THEME_FILE=/etc/ebdocs/theme.yaml")
+    THEME_MOUNT=(-v "$THEME_SRC:/etc/sudodocs/theme.yaml:ro" -e "EBDOCS_THEME_FILE=/etc/sudodocs/theme.yaml")
 fi
 
 exec docker run --rm \
     --env-file "$ENV_FILE" \
     "${SYNC_MOUNT[@]+"${SYNC_MOUNT[@]}"}" \
     "${THEME_MOUNT[@]+"${THEME_MOUNT[@]}"}" \
-    ebdocs \
+    sudodocs \
     "$@"

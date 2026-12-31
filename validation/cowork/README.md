@@ -57,8 +57,8 @@ runs 11 smoke checks inside the container via `container exec`:
 | Check | What it verifies |
 |---|---|
 | `brew --version` | Homebrew installed and functional |
-| `ebdeck --help` | Primary cowork CLI works |
-| ebdeck binary at brew bin | Install path correct |
+| `sudodeck --help` | Primary cowork CLI works |
+| sudodeck binary at brew bin | Install path correct |
 | `brew list earlbear-plugins` | Formula recorded as installed |
 | `install-plugins.sh` at libexec | Correct path (not `share/earlbear/`) |
 | `install-plugins.sh` executable | Post-create hook can run |
@@ -66,7 +66,7 @@ runs 11 smoke checks inside the container via `container exec`:
 | PATH contains linuxbrew bin | Shell environment correct |
 | WORKDIR is `/workspace` | Container starts in right directory |
 | `python3.11 --version` | Homebrew-managed Python available |
-| `ebdeck` Python package importable | venv wired correctly |
+| `sudodeck` Python package importable | venv wired correctly |
 
 ## Tap strategy
 

@@ -16,11 +16,11 @@ EarlBear Homebrew tap — Mac installer for all EarlBear CLI tooling.
 
 | Formula | Mechanism | Notes |
 |---|---|---|
-| `ebjira` | Docker image + wrapper | Requires Docker for Mac |
-| `ebdocs` | Docker image + wrapper | Requires Docker for Mac |
-| `ebshop` | Docker image + wrapper | Requires Docker for Mac |
-| `ebdeck` | Python venv (`Language::Python::Virtualenv`) | `python@3.11` dep |
-| `agent-cli` | Bash script | Depends on `ebjira` formula |
+| `sudojira` | Docker image + wrapper | Requires Docker for Mac |
+| `sudodocs` | Docker image + wrapper | Requires Docker for Mac |
+| `sudoshop` | Docker image + wrapper | Requires Docker for Mac |
+| `sudodeck` | Python venv (`Language::Python::Virtualenv`) | `python@3.11` dep |
+| `agent-cli` | Bash script | Depends on `sudojira` formula |
 | `earlbear-plugins` | Shell script | Installs the plugins from the GitHub marketplace; needs `claude` on PATH and GitHub access to EarlBear |
 | `earlbear` | Meta (all deps) | One-liner setup entry point |
 
@@ -43,9 +43,9 @@ curl -sL https://github.com/SudoRev/apps/releases/download/installer-vX.Y.Z/Earl
 All CLIs read from `~/.config/earlbear/.env`. Override with `EARLBEAR_CONFIG_DIR`.
 `agent-cli` is the exception for Jira: it takes the address, email and token as one set, from the
 shell when it sets all three, otherwise from `.env` (the Keychain fills in a token `.env` lacks). A
-partial set in the shell is ignored with a warning. It hands the set to the ebjira wrapper with
+partial set in the shell is ignored with a warning. It hands the set to the sudojira wrapper with
 `EBJIRA_USE_SHELL_SETTINGS=1`; with that set, the wrapper also runs when `.env` is missing (it
-leaves out `--env-file`). A plain `ebjira` with no `.env` still stops with `CONFIG_MISSING`.
+leaves out `--env-file`). A plain `sudojira` with no `.env` still stops with `CONFIG_MISSING`.
 
 ## Development workflow
 
@@ -76,7 +76,7 @@ make validate-cowork-sim   # Tier 5c: fresh brew + plugin shims in ubuntu:24.04 
 
 # 4. Build cowork plugin wheels (pure-Python — no cross-compilation, no GLIBC issues)
 make build-plugin-wheels            # all CLIs (~2min, requires Docker for clean build env)
-make build-plugin-ebjira            # single CLI wheel bundle
+make build-plugin-sudojira            # single CLI wheel bundle
 # Output: cowork-payload/<plugin>/wheels/<cli>-bundle.zip
 
 # 5. Validate plugin wheels run in the cowork VM environment
@@ -95,14 +95,14 @@ make release-plugin-wheels          # upload wheels to an existing tag's release
 
 | Tier | Target | Time | What it catches |
 |---|---|---|---|
-| 0 | `make validate-wrappers` | seconds | The Docker wrappers' own logic (which Jira settings reach the ebjira container, including a Keychain-only token sent by `src/agent-cli`), with stand-in `brew`, `docker` and `security` |
+| 0 | `make validate-wrappers` | seconds | The Docker wrappers' own logic (which Jira settings reach the sudojira container, including a Keychain-only token sent by `src/agent-cli`), with stand-in `brew`, `docker` and `security` |
 | 1 | `make validate-audit` | ~30s | Ruby syntax, Homebrew policy violations |
 | 2 | `make validate-docker` | ~5min | Packaging bugs, bad install paths (Linux x86_64) |
 | 3 | `make validate-vm` | ~15min (~10min with snapshot) | Full clean-room install on real macOS from **local source** (rsync + sha256 patch, Apple Silicon; prereqs: `tart` + `sshpass` + `make tart-pull`; optional speedup: `make tart-build-base`) |
 | 4 | `make validate-smoke` | ~1min (first run longer: Docker images build) | Every command each formula installs answers `--help` with exit 0 and its own name (no settings, no Keychain) |
 | 5 | `make validate-cowork` | ~10min | Cowork devcontainer: install paths, runtime env (Apple Silicon + macOS 26+) |
-| 5b | `make validate-plugin-wheels` | ~5min (SKIP_BUILD=1: ~1min) | Build pure-Python wheel bundles for all 4 CLIs → pip-install in ubuntu:24.04 ARM64 → assert `--help` exits cleanly. Single CLI: `CLI=ebjira make validate-plugin-wheels`. (Apple Silicon + Docker + apple/container) |
-| 5c | `make validate-cowork-sim` | ~10min (SKIP_BREW=1: ~3min) | Fresh ubuntu:24.04 + linuxbrew install + tap earlbear + brew install ebdeck → mount plugin dirs → run cowork shims → assert exits 2 (CONFIG_MISSING). Closest automated simulation of cowork plugin delivery. (Apple Silicon + apple/container) |
+| 5b | `make validate-plugin-wheels` | ~5min (SKIP_BUILD=1: ~1min) | Build pure-Python wheel bundles for all 4 CLIs → pip-install in ubuntu:24.04 ARM64 → assert `--help` exits cleanly. Single CLI: `CLI=sudojira make validate-plugin-wheels`. (Apple Silicon + Docker + apple/container) |
+| 5c | `make validate-cowork-sim` | ~10min (SKIP_BREW=1: ~3min) | Fresh ubuntu:24.04 + linuxbrew install + tap earlbear + brew install sudodeck → mount plugin dirs → run cowork shims → assert exits 2 (CONFIG_MISSING). Closest automated simulation of cowork plugin delivery. (Apple Silicon + apple/container) |
 
 ## Skills
 
@@ -110,7 +110,7 @@ Five skills cover the common tap operations. Invoke with `/skill-name`.
 
 | Skill | Description |
 |---|---|
-| `/add-formula` | Scaffold a new formula (Docker-wrapped, Python venv, or script). Includes templates, PyPI resource lookup steps, and gotchas from ebdeck. |
+| `/add-formula` | Scaffold a new formula (Docker-wrapped, Python venv, or script). Includes templates, PyPI resource lookup steps, and gotchas from sudodeck. |
 | `/release` | Full release flow: sync sources → validate → tag → push → patch sha256. |
 | `/sync` | Sync `src/` from sibling repos, report what changed, run audit tier. |
 | `/inspect-claude-internals` | Inspect a macOS Electron app (Claude Desktop or similar) to discover VM/container architecture, MCP tools, and plugin binary layout. Writes findings to `docs/<app>-internals.md`. |
@@ -166,11 +166,11 @@ Migrate to 1Password CLI (Option A) when team grows to ≥2 developers.
 ## Source sync
 
 `src/` is populated by `make sync-sources` from sibling repos:
-- `src/ebjira/` ← `../earlbear-clis/jira-cli/`
-- `src/ebdocs/` ← `../earlbear-clis/gdocs-cli/`
-- `src/ebshop/` ← `../earlbear-clis/shopify-cli/`
-- `src/ebdeck/` ← `../earlbear-clis/deck-cli/`
-- `src/ebtranscripts/` ← `../earlbear-clis/transcripts-cli/`
+- `src/sudojira/` ← `../earlbear-clis/jira-cli/`
+- `src/sudodocs/` ← `../earlbear-clis/gdocs-cli/`
+- `src/sudoshop/` ← `../earlbear-clis/shopify-cli/`
+- `src/sudodeck/` ← `../earlbear-clis/deck-cli/`
+- `src/sudotranscripts/` ← `../earlbear-clis/transcripts-cli/`
 - `src/agent-cli/agent-cli.sh` ← `../earlbear-claude-agent/bin/agent-cli`
 
 The Claude plugins are **not** copied here. The `earlbear-plugins` formula installs only

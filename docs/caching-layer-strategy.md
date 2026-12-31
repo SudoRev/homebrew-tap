@@ -89,7 +89,7 @@ the ~7min test window and deleted when done.
 |---|---|---|
 | Ubuntu base | `ubuntu:24.04` | Pulled automatically by container runtime |
 | Linuxbrew base | `earlbear-cowork-base:local` | ubuntu + apt deps + Homebrew (linuxbrew) |
-| Sim image | `earlbear-cowork-sim:local` | Linuxbrew base + local tap patched + brew install ebdeck + earlbear-plugins |
+| Sim image | `earlbear-cowork-sim:local` | Linuxbrew base + local tap patched + brew install sudodeck + earlbear-plugins |
 
 ### How it works
 

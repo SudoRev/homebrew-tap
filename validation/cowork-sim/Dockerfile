@@ -2,7 +2,7 @@ FROM earlbear-cowork-base:local
 # cowork-sim/Dockerfile — Tier 5c: cowork simulation image.
 #
 # Builds on top of earlbear-cowork-base:local (ubuntu + linuxbrew, ~2min base).
-# Adds: local tap + sha256 patch + brew install ebdeck + earlbear-plugins.
+# Adds: local tap + sha256 patch + brew install sudodeck + earlbear-plugins.
 #
 # Used by validation/cowork-sim/cowork-sim-test.sh to simulate:
 #   "fresh cowork container → brew install → mount plugins → run shims"
@@ -57,12 +57,12 @@ RUN cd /home/linuxbrew && \
 RUN HOMEBREW_NO_AUTO_UPDATE=1 brew tap earlbear/tap /home/linuxbrew/tap
 
 # Install all non-Docker formulas:
-#   - ebdeck: Python venv CLI (tests the most complex formula)
+#   - sudodeck: Python venv CLI (tests the most complex formula)
 #   - earlbear-plugins: install-plugins.sh (plugins come from the GitHub marketplace)
-#   Docker-wrapped CLIs (ebjira, ebdocs, ebshop) are NOT installed here
+#   Docker-wrapped CLIs (sudojira, sudodocs, sudoshop) are NOT installed here
 #   because there's no Docker daemon — they're tested via the plugin binary path.
 RUN HOMEBREW_NO_AUTO_UPDATE=1 brew install --build-from-source \
-    earlbear/tap/ebdeck \
+    earlbear/tap/sudodeck \
     earlbear/tap/earlbear-plugins
 
 WORKDIR /workspace

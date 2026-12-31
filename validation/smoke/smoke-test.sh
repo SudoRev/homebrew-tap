@@ -6,7 +6,7 @@
 #   - print its own name on standard output.
 # "Wrong usage", "no settings yet" and "bad interpreter" all exit non-zero, so none of them passes
 # (the old version counted exit 2 as a pass). Standard error is not searched, because a broken
-# install's error names the tool too ("bad interpreter: .../ebdeck/...").
+# install's error names the tool too ("bad interpreter: .../sudodeck/...").
 #
 # Nothing is typed in by name: formulas come from Formula/*.rb and commands from each installed
 # formula's bin/ folder, so renaming formulas or commands needs no edit here.
@@ -81,7 +81,7 @@ docker_running() {
 run_one() {
     local out="$1"; shift
     : > "$work/config/.env"   # a fresh, empty settings file for every command
-    # agent-cli prefers JIRA_* set in the shell, and the ebjira wrapper forwards them into the
+    # agent-cli prefers JIRA_* set in the shell, and the sudojira wrapper forwards them into the
     # container when EBJIRA_USE_SHELL_SETTINGS=1. Clear all five so only the empty .env is read.
     EARLBEAR_CONFIG_DIR="$work/config" PATH="$work/bin:$PATH" \
         env -u JIRA_BASE_URL -u JIRA_USER_EMAIL -u JIRA_PROJECT -u JIRA_API_TOKEN \
@@ -140,7 +140,7 @@ for rb in "${formulas[@]+"${formulas[@]}"}"; do
             continue
         fi
         # A command needs Docker only if its formula says so AND the command itself runs docker
-        # (the wrappers do). ebdeck's formula lists Docker, but its --help is plain Python, so its
+        # (the wrappers do). sudodeck's formula lists Docker, but its --help is plain Python, so its
         # failures must never be put down to Docker being off.
         needs_docker=0
         if [ "$formula_docker" -eq 1 ] && grep -qI 'docker' "$cmd" 2>/dev/null; then
@@ -149,7 +149,7 @@ for rb in "${formulas[@]+"${formulas[@]}"}"; do
         out="$work/$name.out"
         run_one "$out" "$linked" --help
         rc=$?
-        # The name must appear as a whole word: a renamed `shop` whose help still says `ebshop`
+        # The name must appear as a whole word: a renamed `shop` whose help still says `sudoshop`
         # must fail, so a plain substring search is not enough.
         if [ "$rc" -eq 0 ] && grep -qw -- "$name" "$out"; then
             ok "$name --help ($formula)"
@@ -177,16 +177,16 @@ done
 
 # Checks beyond --help, run only when the command is installed (if it isn't, the loop above has
 # already failed its formula).
-if [ -x "$PREFIX/bin/ebtranscripts" ]; then
-    out="$work/ebtranscripts-self-test.out"
-    run_one "$out" "$PREFIX/bin/ebtranscripts" sanitize --self-test
+if [ -x "$PREFIX/bin/sudotranscripts" ]; then
+    out="$work/sudotranscripts-self-test.out"
+    run_one "$out" "$PREFIX/bin/sudotranscripts" sanitize --self-test
     rc=$?
     if [ "$rc" -eq 0 ]; then
-        ok "ebtranscripts sanitize --self-test"
+        ok "sudotranscripts sanitize --self-test"
     elif [ "$rc" -eq 142 ]; then
-        bad "ebtranscripts sanitize --self-test: no answer after ${TIMEOUT}s"
+        bad "sudotranscripts sanitize --self-test: no answer after ${TIMEOUT}s"
     else
-        bad "ebtranscripts sanitize --self-test: exit $rc"
+        bad "sudotranscripts sanitize --self-test: exit $rc"
         why "$out.err"
     fi
 fi

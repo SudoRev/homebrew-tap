@@ -11,7 +11,7 @@ class Ebdeck < Formula
   depends_on "libyaml"
   depends_on "python@3.11"
 
-  # hatchling build backend (required to build ebdeck from source)
+  # hatchling build backend (required to build sudodeck from source)
   resource "hatchling" do
     url "https://files.pythonhosted.org/packages/cf/9c/b4cfe330cd4f49cff17fd771154730555fa4123beb7f292cf0098b4e6c20/hatchling-1.29.0.tar.gz"
     sha256 "793c31816d952cee405b83488ce001c719f325d9cda69f1fc4cd750527640ea6"
@@ -78,13 +78,13 @@ class Ebdeck < Formula
   end
 
   def install
-    libexec.install "src/ebdeck"
+    libexec.install "src/sudodeck"
     venv = virtualenv_create(libexec/"venv", "python3.11")
     venv.pip_install resources
-    venv.pip_install_and_link libexec/"ebdeck"
+    venv.pip_install_and_link libexec/"sudodeck"
   end
 
   test do
-    assert_match "ebdeck", shell_output("#{bin}/ebdeck --help")
+    assert_match "sudodeck", shell_output("#{bin}/sudodeck --help")
   end
 end

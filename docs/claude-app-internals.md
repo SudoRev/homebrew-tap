@@ -119,11 +119,11 @@ earlbear-jira-plugin/
 ├── .claude-plugin/
 │   └── plugin.json
 └── bin/
-    ├── ebjira-aarch64-linux   # cross-compiled from earlbear-clis/jira-cli
-    └── ebjira-x86_64-linux
+    ├── sudojira-aarch64-linux   # cross-compiled from earlbear-clis/jira-cli
+    └── sudojira-x86_64-linux
 ```
 
-For Python CLIs (like `ebdeck`): use PyInstaller to produce a single-file binary, then cross-compile for each arch. Alternatively, package a minimal Python runtime with the binary.
+For Python CLIs (like `sudodeck`): use PyInstaller to produce a single-file binary, then cross-compile for each arch. Alternatively, package a minimal Python runtime with the binary.
 
 ### Credential injection
 

@@ -13,7 +13,7 @@ If `--type` is omitted, ask the user which type applies.
 ## Formula types
 
 ### `docker` — Docker-wrapped CLI
-Use when the CLI runs inside a Docker container (ebjira, ebdocs, ebshop pattern).
+Use when the CLI runs inside a Docker container (sudojira, sudodocs, sudoshop pattern).
 
 Structure:
 - `install` block: copies `src/<name>/*` + `wrappers/<name>/wrapper.sh` into `libexec/<name>/`, symlinks wrapper to `bin/<name>`
@@ -26,7 +26,7 @@ Must create:
 2. `wrappers/<name>/wrapper.sh` — reads `~/.config/earlbear/.env`, runs `docker run --rm -v ... <name> <args>`
 
 ### `python-venv` — Python virtualenv formula
-Use when the CLI is a Python package using `Language::Python::Virtualenv` (ebdeck pattern).
+Use when the CLI is a Python package using `Language::Python::Virtualenv` (sudodeck pattern).
 
 Structure:
 - `include Language::Python::Virtualenv`
@@ -150,7 +150,7 @@ end
 7. Update `README.md` formula status table
 8. Commit: `feat(<name>): add Homebrew formula`
 
-## Key gotchas (learned from ebdeck)
+## Key gotchas (learned from sudodeck)
 
 - `virtualenv_create` second arg must be the **binary name** (`python3.11`), NOT the formula name (`python@3.11`)
 - `pip_install_and_link` has no network access in Docker — ALL deps (including hatchling + its deps) must be declared as `resource` blocks

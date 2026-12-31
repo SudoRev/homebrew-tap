@@ -13,10 +13,10 @@ Tiers 1–5b validate that:
 
 Tier 6 validates the **end-to-end plugin delivery path inside the actual Claude Desktop cowork VM**:
 - The plugin is mounted into the VM correctly
-- The cowork shim (`bin/ebjira`) resolves `.cowork-lib/shim.sh`
+- The cowork shim (`bin/sudojira`) resolves `.cowork-lib/shim.sh`
 - `cowork_require_token` exits 2 with the right message when not connected
 - `cowork_gate` blocks and shows a permission card for a destructive op
-- `cowork_exec` dispatches to `ebjira-aarch64-linux` (not the x86_64 build)
+- `cowork_exec` dispatches to `sudojira-aarch64-linux` (not the x86_64 build)
 - The binary runs and responds to `--help` inside the VM
 
 ---
@@ -52,14 +52,14 @@ In Claude Desktop, open a new Claude Code session (the cowork VM starts automati
 
 ```bash
 # In the cowork session's Bash tool:
-which ebjira
-# Expected: /sessions/<vm>/mnt/<plugin>/bin/ebjira  (or similar mount path)
+which sudojira
+# Expected: /sessions/<vm>/mnt/<plugin>/bin/sudojira  (or similar mount path)
 ```
 
 ### Step 3 — Verify `cowork_require_token` behaviour
 
 ```bash
-ebjira --help
+sudojira --help
 # Expected: exits 2, prints:
 # "jira-manager: not connected. Open Claude settings → Plugins → jira-manager → Connect."
 ```
@@ -71,16 +71,16 @@ In Claude Desktop: **Settings → Plugins → jira-manager → Connect** → ent
 ### Step 5 — Verify `--help` now works
 
 ```bash
-ebjira --help
-# Expected: exits 0, shows the ebjira help text
+sudojira --help
+# Expected: exits 0, shows the sudojira help text
 ```
 
 ### Step 6 — Verify `cowork_gate` shows a permission card
 
 ```bash
-ebjira issue create --project TEST --summary "Tier 6 test issue"
+sudojira issue create --project TEST --summary "Tier 6 test issue"
 # Expected: Claude Desktop shows a confirmation card:
-#   "create_issue: ebjira issue create"
+#   "create_issue: sudojira issue create"
 #   [Allow] [Deny]
 # Click Deny. Expected: command exits 2.
 ```
@@ -88,7 +88,7 @@ ebjira issue create --project TEST --summary "Tier 6 test issue"
 ### Step 7 — Verify arch dispatch
 
 ```bash
-file $(which ebjira-aarch64-linux 2>/dev/null || ls /sessions/*/mnt/*/bin/ebjira-aarch64-linux 2>/dev/null | head -1)
+file $(which sudojira-aarch64-linux 2>/dev/null || ls /sessions/*/mnt/*/bin/sudojira-aarch64-linux 2>/dev/null | head -1)
 # Expected: ELF 64-bit LSB executable, ARM aarch64
 ```
 
@@ -102,7 +102,7 @@ A path to Tier 6 automation exists if any of the following become available:
 
 2. **Cowork session scripting** — if `claude --cowork-session bash -c "..."` were supported as a CLI invocation, we could drive it from a shell script.
 
-3. **VM SSH access** — the VM IP is `172.16.10.3` but SSH is blocked. If an SSH key could be injected at VM startup, `ssh root@172.16.10.3 "ebjira --help"` would work.
+3. **VM SSH access** — the VM IP is `172.16.10.3` but SSH is blocked. If an SSH key could be injected at VM startup, `ssh root@172.16.10.3 "sudojira --help"` would work.
 
 Until one of these exists, Tier 6 remains a manual checklist run against a real Claude Desktop install.
 

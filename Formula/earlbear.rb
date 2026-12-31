@@ -7,11 +7,11 @@ class Earlbear < Formula
 
   depends_on "earlbear/tap/agent-cli"
   depends_on "earlbear/tap/earlbear-plugins"
-  depends_on "earlbear/tap/ebdeck"
-  depends_on "earlbear/tap/ebdocs"
-  depends_on "earlbear/tap/ebjira"
-  depends_on "earlbear/tap/ebshop"
-  depends_on "earlbear/tap/ebtranscripts"
+  depends_on "earlbear/tap/sudodeck"
+  depends_on "earlbear/tap/sudodocs"
+  depends_on "earlbear/tap/sudojira"
+  depends_on "earlbear/tap/sudoshop"
+  depends_on "earlbear/tap/sudotranscripts"
   depends_on "gh"
   depends_on "git-lfs"
 

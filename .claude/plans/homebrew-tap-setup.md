@@ -4,8 +4,8 @@
 
 EarlBear has four inter-related repos on a developer's Mac:
 
-- `earlbear-clis` — four Python CLIs: `ebjira`, `ebdocs`, `ebshop` (Docker-wrapped), `ebdeck` (host Python venv)
-- `earlbear` — `agent-cli` and `ebimg` (standalone bash/Python scripts that wrap `ebjira`)
+- `earlbear-clis` — four Python CLIs: `sudojira`, `sudodocs`, `sudoshop` (Docker-wrapped), `sudodeck` (host Python venv)
+- `earlbear` — `agent-cli` and `sudoimg` (standalone bash/Python scripts that wrap `sudojira`)
 - `earlbear-sites` — frontend build tooling, no CLIs to install
 - `earlbear-claude-plugin-marketplace` — Claude skills, installed via `claude plugin install`
 
@@ -45,15 +45,15 @@ The repo hosts **three distinct kinds of recipes**, each with its own directory 
 
 | Formula | Mechanism | Target user |
 |---|---|---|
-| `ebjira` | Docker image + wrapper script | Any EarlBear dev |
-| `ebdocs` | Docker image + wrapper script | Any EarlBear dev |
-| `ebshop` | Docker image + wrapper script | Any EarlBear dev |
-| `ebdeck` | Python venv (`Language::Python::Virtualenv`) | Deck authors |
-| `agent-cli` | Bash script; depends on `ebjira` | Agent operators |
+| `sudojira` | Docker image + wrapper script | Any EarlBear dev |
+| `sudodocs` | Docker image + wrapper script | Any EarlBear dev |
+| `sudoshop` | Docker image + wrapper script | Any EarlBear dev |
+| `sudodeck` | Python venv (`Language::Python::Virtualenv`) | Deck authors |
+| `agent-cli` | Bash script; depends on `sudojira` | Agent operators |
 | `earlbear-plugins` | Shell script; runs `claude plugin` commands | Claude Code users |
 | `earlbear` (meta) | Depends on all above + setup wizard | New developer onboarding |
 
-`ebimg` is out of scope — requires `gemini` CLI + nanobanana extension with no stable versioned release.
+`sudoimg` is out of scope — requires `gemini` CLI + nanobanana extension with no stable versioned release.
 
 ### Devcontainer catalog (cowork)
 
@@ -63,7 +63,7 @@ The repo hosts **three distinct kinds of recipes**, each with its own directory 
 | devcontainer config | `devcontainer/devcontainer.json` | Claude Code cowork JSON pointing at the Dockerfile |
 | Post-create install | `devcontainer/install.sh` | Runs `brew install earlbear` inside container after creation |
 
-Note: The cowork container can't run Docker-in-Docker for the `ebjira`/`ebdocs`/`ebshop` formulas. Those formulas will install wrappers but the Docker images won't build inside the container. The devcontainer is primarily useful for `ebdeck`, `agent-cli`, `earlbear-plugins`, and tooling that doesn't need Docker at runtime.
+Note: The cowork container can't run Docker-in-Docker for the `sudojira`/`sudodocs`/`sudoshop` formulas. Those formulas will install wrappers but the Docker images won't build inside the container. The devcontainer is primarily useful for `sudodeck`, `agent-cli`, `earlbear-plugins`, and tooling that doesn't need Docker at runtime.
 
 ### Validation catalog (regression)
 
@@ -85,28 +85,28 @@ earlbear-homebrew/
 │       └── homebrew-tap-setup.md         ← this file
 │
 ├── Formula/                              ← Mac: Homebrew .rb formulas
-│   ├── ebjira.rb
-│   ├── ebdocs.rb
-│   ├── ebshop.rb
-│   ├── ebdeck.rb
+│   ├── sudojira.rb
+│   ├── sudodocs.rb
+│   ├── sudoshop.rb
+│   ├── sudodeck.rb
 │   ├── agent-cli.rb
 │   ├── earlbear-plugins.rb
 │   └── earlbear.rb
 │
 ├── src/                                  ← Source bundled into formulas
-│   ├── ebjira/
+│   ├── sudojira/
 │   │   ├── Dockerfile                    ← copied from earlbear-clis/jira-cli/
-│   │   ├── wrapper.sh                    ← adapted from earlbear-clis/bin/ebjira
+│   │   ├── wrapper.sh                    ← adapted from earlbear-clis/bin/sudojira
 │   │   └── pyproject.toml               ← copied from earlbear-clis/jira-cli/
-│   ├── ebdocs/
+│   ├── sudodocs/
 │   │   ├── Dockerfile
 │   │   ├── wrapper.sh
 │   │   └── pyproject.toml
-│   ├── ebshop/
+│   ├── sudoshop/
 │   │   ├── Dockerfile
 │   │   ├── wrapper.sh
 │   │   └── pyproject.toml
-│   ├── ebdeck/
+│   ├── sudodeck/
 │   │   └── (full deck-cli src — pyproject.toml, src/, etc.)
 │   └── agent-cli/
 │       └── agent-cli.sh
@@ -147,13 +147,13 @@ earlbear-homebrew/
 
 ---
 
-## Formula design: Docker-wrapped CLIs (ebjira / ebdocs / ebshop)
+## Formula design: Docker-wrapped CLIs (sudojira / sudodocs / sudoshop)
 
 Each formula follows this pattern:
 
 ```ruby
 class Ebjira < Formula
-  desc "EarlBear Jira CLI — Docker-wrapped ebjira"
+  desc "EarlBear Jira CLI — Docker-wrapped sudojira"
   homepage "https://github.com/SudoRev/homebrew-tap"
   url "https://github.com/SudoRev/homebrew-tap/archive/refs/tags/v1.0.0.tar.gz"
   sha256 "..."
@@ -162,18 +162,18 @@ class Ebjira < Formula
   depends_on "docker"
 
   def install
-    (libexec/"ebjira").install "src/ebjira/Dockerfile"
-    (libexec/"ebjira").install Dir["src/ebjira/src"]   # Python source for image build
-    bin.install "src/ebjira/wrapper.sh" => "ebjira"
+    (libexec/"sudojira").install "src/sudojira/Dockerfile"
+    (libexec/"sudojira").install Dir["src/sudojira/src"]   # Python source for image build
+    bin.install "src/sudojira/wrapper.sh" => "sudojira"
   end
 
   def post_install
-    system "docker", "build", "-t", "ebjira", libexec/"ebjira"
+    system "docker", "build", "-t", "sudojira", libexec/"sudojira"
   end
 
   test do
-    assert_predicate bin/"ebjira", :executable?
-    assert_match "CONFIG_MISSING", shell_output("#{bin}/ebjira issue list 2>&1", 2)
+    assert_predicate bin/"sudojira", :executable?
+    assert_match "CONFIG_MISSING", shell_output("#{bin}/sudojira issue list 2>&1", 2)
   end
 end
 ```
@@ -185,7 +185,7 @@ end
 
 ---
 
-## Formula design: ebdeck (Python venv)
+## Formula design: sudodeck (Python venv)
 
 ```ruby
 class Ebdeck < Formula
@@ -195,19 +195,19 @@ class Ebdeck < Formula
   depends_on "python@3.11"
   depends_on "docker"
 
-  # Resources generated with: brew update-python-resources ebdeck
+  # Resources generated with: brew update-python-resources sudodeck
   resource "typer" do ... end
   resource "rich" do ... end
   resource "pyyaml" do ... end
 
   def install
-    libexec.install "src/ebdeck"
+    libexec.install "src/sudodeck"
     virtualenv_install_with_resources using: "python@3.11"
-    bin.install_symlink libexec/"bin/ebdeck"
+    bin.install_symlink libexec/"bin/sudodeck"
   end
 
   test do
-    assert_match "ebdeck", shell_output("#{bin}/ebdeck --help")
+    assert_match "sudodeck", shell_output("#{bin}/sudodeck --help")
   end
 end
 ```
@@ -244,10 +244,10 @@ end
 class Earlbear < Formula
   desc "EarlBear — install all CLI tools and Claude plugins in one command"
 
-  depends_on "earlbear/tap/ebjira"
-  depends_on "earlbear/tap/ebdocs"
-  depends_on "earlbear/tap/ebshop"
-  depends_on "earlbear/tap/ebdeck"
+  depends_on "earlbear/tap/sudojira"
+  depends_on "earlbear/tap/sudodocs"
+  depends_on "earlbear/tap/sudoshop"
+  depends_on "earlbear/tap/sudodeck"
   depends_on "earlbear/tap/agent-cli"
   depends_on "earlbear/tap/earlbear-plugins"
 
@@ -282,9 +282,9 @@ RUN apt-get update && apt-get install -y git curl build-essential python3.11 pyt
 ENV PATH="/home/linuxbrew/.linuxbrew/bin:$PATH"
 
 # Tap earlbear and install non-Docker formulas
-# (ebjira/ebdocs/ebshop skipped — no Docker daemon in cowork)
+# (sudojira/sudodocs/sudoshop skipped — no Docker daemon in cowork)
 RUN brew tap earlbear/tap https://github.com/SudoRev/homebrew-tap && \
-    brew install earlbear/tap/ebdeck \
+    brew install earlbear/tap/sudodeck \
                  earlbear/tap/agent-cli \
                  earlbear/tap/earlbear-plugins
 
@@ -344,11 +344,11 @@ COPY . /tmp/tap/
 RUN brew tap earlbear/tap /tmp/tap
 
 # Install non-Docker formulas (Docker daemon not available in container)
-RUN brew install --build-from-source earlbear/tap/ebdeck
+RUN brew install --build-from-source earlbear/tap/sudodeck
 RUN brew install --build-from-source earlbear/tap/agent-cli
 
 # Smoke test
-RUN ebdeck --help && echo "✓ ebdeck OK"
+RUN sudodeck --help && echo "✓ sudodeck OK"
 RUN agent-cli help && echo "✓ agent-cli OK"
 ```
 
@@ -431,11 +431,11 @@ check() {
   fi
 }
 
-check "ebdeck --help"       ebdeck --help
+check "sudodeck --help"       sudodeck --help
 check "agent-cli help"      agent-cli help
-check "ebjira --help"       ebjira --help        # expects CONFIG_MISSING, not crash
-check "ebdocs --help"       ebdocs --help
-check "ebshop --help"       ebshop --help
+check "sudojira --help"       sudojira --help        # expects CONFIG_MISSING, not crash
+check "sudodocs --help"       sudodocs --help
+check "sudoshop --help"       sudoshop --help
 
 echo ""
 echo "Smoke tests: $PASS passed, $FAIL failed"
@@ -468,7 +468,7 @@ Since formulas are self-contained, the old `.env` at repo root breaks. New conve
 ├── .env.example            ← installed by earlbear formula
 └── manifests/
     └── shopify/
-        └── manifest.yaml   ← mounted by ebshop (MANIFEST_FILE env var)
+        └── manifest.yaml   ← mounted by sudoshop (MANIFEST_FILE env var)
 ```
 
 Each wrapper reads `${EARLBEAR_CONFIG_DIR:-~/.config/earlbear}/.env`. The `earlbear-setup` wizard scaffolds this interactively on first install.
@@ -508,10 +508,10 @@ Each wrapper reads `${EARLBEAR_CONFIG_DIR:-~/.config/earlbear}/.env`. The `earlb
 
 ```makefile
 sync-sources: ## Copy latest source from sibling repos into src/
-    rsync -av --delete ../earlbear-clis/jira-cli/   src/ebjira/
-    rsync -av --delete ../earlbear-clis/gdocs-cli/  src/ebdocs/
-    rsync -av --delete ../earlbear-clis/shopify-cli/ src/ebshop/
-    rsync -av --delete ../earlbear-clis/deck-cli/   src/ebdeck/
+    rsync -av --delete ../earlbear-clis/jira-cli/   src/sudojira/
+    rsync -av --delete ../earlbear-clis/gdocs-cli/  src/sudodocs/
+    rsync -av --delete ../earlbear-clis/shopify-cli/ src/sudoshop/
+    rsync -av --delete ../earlbear-clis/deck-cli/   src/sudodeck/
     rsync -av ../earlbear/bin/agent-cli             src/agent-cli/agent-cli.sh
     rsync -av --delete ../earlbear-claude-plugin-marketplace/plugins/ plugins-bundle/
 
@@ -529,7 +529,7 @@ bump-and-release: ## Tag a new release (updates sha256 in formulas, pushes tag)
 1. **Repo init** — `git init`, `.gitattributes` (LF on .sh/.rb), `.gitleaks.toml`, `CLAUDE.md`, `README.md`
 2. **src/ scaffold** — `make sync-sources` to copy Dockerfiles + wrappers from sibling repos
 3. **Adapt wrappers** — rewrite `$REPO_ROOT/.env` → `${EARLBEAR_CONFIG_DIR:-~/.config/earlbear}/.env` in all three Docker wrapper scripts
-4. **Write formulas** — `Formula/{ebjira,ebdocs,ebshop,ebdeck,agent-cli,earlbear-plugins,earlbear}.rb`
+4. **Write formulas** — `Formula/{sudojira,sudodocs,sudoshop,sudodeck,agent-cli,earlbear-plugins,earlbear}.rb`
 5. **Plugin bundle** — `rsync` marketplace plugins into `plugins-bundle/`
 6. **setup-env.sh wizard** — interactive credential collector → writes `~/.config/earlbear/.env`
 7. **Devcontainer** — `devcontainer/Dockerfile` + `devcontainer.json` (Ubuntu + brew + non-Docker formulas)

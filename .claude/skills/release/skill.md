@@ -169,14 +169,14 @@ git push
 - [ ] Cask sha256 downloaded from actual DMG (Path B)
 - [ ] `grep -h "sha256\|url" Formula/*.rb | head -16` — all 7 formulas have same hash
 - [ ] `grep sha256 Casks/earlbear-installer.rb` — cask hash matches DMG download
-- [ ] Pushed and `brew update && brew upgrade earlbear/tap/ebdeck` works (spot check)
+- [ ] Pushed and `brew update && brew upgrade earlbear/tap/sudodeck` works (spot check)
 
 ## Notes
 
 - The Docker Dockerfile patches sha256 at build time, so `validate-docker` passes even
   with stale hashes. Always patch the real sha256 before tagging.
 - Formula sha256s all point to the same tap tarball — one `curl` + one hash, applied to
-  all 7 `Formula/*.rb`. Resource sha256s (inside `ebdeck.rb`) are PyPI hashes and
+  all 7 `Formula/*.rb`. Resource sha256s (inside `sudodeck.rb`) are PyPI hashes and
   never change on a tap release.
 - The cask (`Casks/earlbear-installer.rb`) points to the `EarlBear/apps` DMG — a
   completely separate hash from the tap tarball.

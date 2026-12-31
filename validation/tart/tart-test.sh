@@ -248,7 +248,7 @@ brew tap earlbear/tap ~/tap-src
 brew install earlbear/tap/earlbear || true
 
 # Assert key binaries landed
-for bin in ebdeck ebjira ebdocs ebshop agent-cli earlbear-setup; do
+for bin in sudodeck sudojira sudodocs sudoshop agent-cli earlbear-setup; do
     test -x "$(brew --prefix)/bin/$bin" || \
         { echo "ERROR: $bin not found at $(brew --prefix)/bin/$bin" >&2; exit 1; }
 done

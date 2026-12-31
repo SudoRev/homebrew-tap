@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# ebjira — wrapper installed by the Homebrew formula.
-# Proxies commands into the ebjira Docker container.
+# sudojira — wrapper installed by the Homebrew formula.
+# Proxies commands into the sudojira Docker container.
 #
 # Credentials: reads from $EARLBEAR_CONFIG_DIR/.env (default ~/.config/earlbear/.env)
 # Run `earlbear-setup` or create the file manually before first use. Run from agent-cli with a whole
@@ -24,10 +24,10 @@ if [ ! -f "$ENV_FILE" ]; then
 fi
 
 # Build image if it doesn't exist — Dockerfile is in the formula libexec
-FORMULA_LIBEXEC="$(brew --cellar ebjira)/$(brew list --versions ebjira | awk '{print $2}')/libexec/ebjira"
-if ! docker image inspect ebjira >/dev/null 2>&1; then
-    echo '{"status": "building", "message": "Building ebjira Docker image (first run)..."}' >&2
-    docker build -t ebjira -q "$FORMULA_LIBEXEC" >&2
+FORMULA_LIBEXEC="$(brew --cellar sudojira)/$(brew list --versions sudojira | awk '{print $2}')/libexec/sudojira"
+if ! docker image inspect sudojira >/dev/null 2>&1; then
+    echo '{"status": "building", "message": "Building sudojira Docker image (first run)..."}' >&2
+    docker build -t sudojira -q "$FORMULA_LIBEXEC" >&2
 fi
 
 # Resolve sync/content mount
@@ -53,7 +53,7 @@ fi
 # otherwise .env's, with the Keychain filling in a token .env lacks. It exports the whole set and
 # sets EBJIRA_USE_SHELL_SETTINGS=1, and only then are they passed in, so the container uses exactly
 # what agent-cli checked. Without this a token kept only in the Keychain never reached the container.
-# A plain `ebjira` run by hand reads only .env, so a JIRA_* exported for some other tool can't
+# A plain `sudojira` run by hand reads only .env, so a JIRA_* exported for some other tool can't
 # point it at a different Jira. `-e NAME` with no value makes Docker copy it from this
 # environment, so the token is not on the command line where `ps` would show it, and an -e value
 # wins over --env-file.
@@ -70,5 +70,5 @@ exec docker run --rm \
     ${ENV_FILE_ARGS[@]+"${ENV_FILE_ARGS[@]}"} \
     ${PASS_ENV[@]+"${PASS_ENV[@]}"} \
     "${SYNC_MOUNT[@]}" \
-    ebjira \
+    sudojira \
     "$@"

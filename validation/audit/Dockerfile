@@ -21,10 +21,10 @@ RUN HOMEBREW_NO_AUTO_UPDATE=1 brew tap earlbear/tap /tmp/tap && \
     echo "==> Running brew style..." && \
     brew style /tmp/tap/Formula/*.rb && \
     echo "==> Running brew audit..." && \
-    HOMEBREW_NO_AUTO_UPDATE=1 brew audit --skip-style earlbear/tap/ebjira \
-               earlbear/tap/ebdocs \
-               earlbear/tap/ebshop \
-               earlbear/tap/ebdeck \
+    HOMEBREW_NO_AUTO_UPDATE=1 brew audit --skip-style earlbear/tap/sudojira \
+               earlbear/tap/sudodocs \
+               earlbear/tap/sudoshop \
+               earlbear/tap/sudodeck \
                earlbear/tap/agent-cli \
                earlbear/tap/earlbear-plugins \
                earlbear/tap/earlbear && \

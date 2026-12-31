@@ -34,7 +34,7 @@ installs the plugins from the real marketplace instead of from a copy kept here.
   `~/.config/gh`, and denies writing outside Homebrew's own folders and temp
   (`Library/Homebrew/sandbox.rb`, `add_install_hook_rules`). So `claude plugin install` could
   never work from there. The newer `post_install_steps` runs in the same sandbox, so switching
-  to it would not help. The same goes for the `docker build` in ebjira, ebdocs and ebshop
+  to it would not help. The same goes for the `docker build` in sudojira, sudodocs and sudoshop
   (the Docker socket and `~/.docker` are blocked); their wrappers already build the image on
   first run. This comes from reading Homebrew's source, not from a run on a Mac.
 - The parts the Claude Desktop cowork VM needs and the marketplace does not ship (the `bin/<cli>`

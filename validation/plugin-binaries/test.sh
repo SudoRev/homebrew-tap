@@ -14,7 +14,7 @@
 # Usage:
 #   bash validation/plugin-binaries/test.sh              # all 4 CLIs (~20min compile)
 #   SKIP_BUILD=1 bash validation/plugin-binaries/test.sh # reuse existing binaries (~2min)
-#   CLI=ebjira bash validation/plugin-binaries/test.sh   # single CLI (~5min compile)
+#   CLI=sudojira bash validation/plugin-binaries/test.sh   # single CLI (~5min compile)
 
 set -euo pipefail
 
@@ -60,19 +60,19 @@ trap cleanup EXIT
 # expected-help-grep is a case-insensitive pattern to confirm --help output looks right.
 
 declare -A CLI_PLUGINS=(
-    ["ebjira"]="jira-manager"
-    ["ebdocs"]="earlbear-docs-manager"
-    ["ebshop"]="shopify-manager"
-    ["ebdeck"]="deck-manager"
+    ["sudojira"]="jira-manager"
+    ["sudodocs"]="earlbear-docs-manager"
+    ["sudoshop"]="shopify-manager"
+    ["sudodeck"]="deck-manager"
 )
 declare -A CLI_HELPGREP=(
-    ["ebjira"]="ebjira\|jira\|usage"
-    ["ebdocs"]="ebdocs\|docs\|usage"
-    ["ebshop"]="ebshop\|shopify\|usage"
-    ["ebdeck"]="ebdeck\|deck\|usage"
+    ["sudojira"]="sudojira\|jira\|usage"
+    ["sudodocs"]="sudodocs\|docs\|usage"
+    ["sudoshop"]="sudoshop\|shopify\|usage"
+    ["sudodeck"]="sudodeck\|deck\|usage"
 )
 
-# Which CLIs to build (all by default; override with CLI=ebjira for a single one)
+# Which CLIs to build (all by default; override with CLI=sudojira for a single one)
 TARGET_CLI="${CLI:-}"
 
 # ── Step 1: Compile ───────────────────────────────────────────────────────────

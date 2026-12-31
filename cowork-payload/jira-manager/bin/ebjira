@@ -7,4 +7,4 @@ done
 source "$_mnt/.cowork-lib/shim.sh"
 cowork_require_token JIRA_API_TOKEN
 cowork_gate "$@"
-cowork_exec ebjira "$@"
+cowork_exec sudojira "$@"

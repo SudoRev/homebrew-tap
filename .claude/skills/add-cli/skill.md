@@ -38,7 +38,7 @@ The CLI source lives in `../earlbear-clis/<cli>-cli/`. It must have:
   ```
 - A `hatch` or `setuptools` build backend
 
-If you're writing the CLI from scratch, follow the `ebjira` or `ebdeck` pattern
+If you're writing the CLI from scratch, follow the `sudojira` or `sudodeck` pattern
 in `../earlbear-clis/`.
 
 ---
@@ -168,10 +168,10 @@ chmod +x bin/<cli>
 Common credential env var names used across EarlBear plugins:
 | CLI | Env var |
 |---|---|
-| ebjira | `JIRA_API_TOKEN` |
-| ebdocs | `GOOGLE_OAUTH_TOKEN` |
-| ebshop | `SHOPIFY_ACCESS_TOKEN` |
-| ebdeck | (none — reads files from filesystem) |
+| sudojira | `JIRA_API_TOKEN` |
+| sudodocs | `GOOGLE_OAUTH_TOKEN` |
+| sudoshop | `SHOPIFY_ACCESS_TOKEN` |
+| sudodeck | (none — reads files from filesystem) |
 
 ---
 
@@ -186,7 +186,7 @@ build-plugin-<cli>: ## Build <cli> binaries for cowork (aarch64 + x86_64, ~5min)
 
 And add to `build-plugin-binaries`:
 ```makefile
-build-plugin-binaries: build-plugin-ebjira build-plugin-ebdocs build-plugin-ebshop build-plugin-ebdeck build-plugin-<cli> ## Build all cowork plugin binaries
+build-plugin-binaries: build-plugin-sudojira build-plugin-sudodocs build-plugin-sudoshop build-plugin-sudodeck build-plugin-<cli> ## Build all cowork plugin binaries
 ```
 
 Build and verify:
