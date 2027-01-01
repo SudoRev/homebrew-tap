@@ -9,6 +9,10 @@ All methods return raw dicts — Pydantic parsing happens at the command layer.
 
 from __future__ import annotations
 
+import datetime
+import json
+import os
+import re
 import sys
 from typing import Any
 
@@ -25,6 +29,31 @@ class ShopifyError(Exception):
         self.message = message
         self.errors = errors or []
         super().__init__(f"[{status_code}] {message}")
+
+
+# When Claude runs this tool, a change to a store that sells to real people waits for a person's yes to it: STORE_YES.
+# A person at the keyboard is not held up. The same words open conform-store's scripts (EarlBear plugins).
+_YES = re.compile(r"\s*(\d{4}-\d{2}-\d{2})\s+(\S+?):\s+(?!<[^>]*>\s*$)\S")
+
+
+def good_yes(said: str, store: str, now: datetime.datetime | None = None) -> bool:
+    """"<date> <store>: <words>", for this very store. It opens every change to that store, that day and the next, in any time zone."""
+    def handle(s: str) -> str:
+        return re.sub(r"^https?://|(\.myshopify\.com)?/*$", "", s.strip().lower())
+    if not (m := _YES.match(said)) or handle(m[2]) != handle(store):
+        return False
+    try:
+        day = datetime.date.fromisoformat(m[1])
+        now = now or datetime.datetime.now(datetime.timezone.utc)  # a container's clock is UTC, the words carry a local date
+        west, east = ((now + datetime.timedelta(hours=h)).date() for h in (-12, 14))
+        return day <= east and west <= day + datetime.timedelta(days=1)
+    except ValueError:
+        return False
+
+
+def is_write(query: str) -> bool:
+    """True when the word `mutation` is anywhere, a comment or a string included: better one yes too many than a change unseen."""
+    return bool(re.search(r"\bmutation\b", query, re.ASCII))
 
 
 class ShopifyClient:
@@ -55,9 +84,40 @@ class ShopifyClient:
         )
         self._available_points: float = 1000.0
         self._restore_rate: float = 50.0
+        self._may_write = False
 
     def close(self) -> None:
         self._client.close()
+
+    def _stop_unless_test_store(self) -> None:
+        """Shopify says which stores are for development; no clear answer stops the change too, and says why."""
+        if self._may_write or not os.environ.get("CLAUDECODE"):
+            return
+        said = os.environ.get("STORE_YES", "")
+        if good_yes(said, self.store_url):
+            print(json.dumps({"status": "going_ahead", "message": f"Changing a real store on this yes: {said}"}), file=sys.stderr)
+            self._may_write = True
+            return
+        status, why = 502, ""
+        try:
+            asked = self._client.post(self.graphql_url, json={"query": "{ shop { plan { partnerDevelopment } } }"})
+            if not asked.is_success:
+                status, why = asked.status_code, f"HTTP {asked.status_code}"
+            else:
+                self._may_write = asked.json()["data"]["shop"]["plan"]["partnerDevelopment"] is True
+        except httpx.HTTPError as e:
+            why = type(e).__name__
+        except (ValueError, KeyError, TypeError):
+            why = f"an answer without the store's plan: {asked.text[:200]}"
+        if why:
+            raise ShopifyError(status, (
+                f"Could not ask Shopify whether {self.store_url} is a development store ({why}), so nothing was changed. "
+                "This is not about a yes: fix the login or the connection, then run it again."))
+        if not self._may_write:
+            raise ShopifyError(403, (
+                f"{self.store_url} is not a development store as far as Shopify says, so nothing was changed. A change to a "
+                "real store waits for the owner's yes. Put it on the waiting list: what changes, who sees it, how to undo it. "
+                'After the yes, run this again with STORE_YES="<date> <store>: <the words>", the date as YYYY-MM-DD. It counts for that day and the next.'))
 
     # ── GraphQL ──
 
@@ -71,6 +131,8 @@ class ShopifyClient:
         Raises ShopifyError on GraphQL user errors or HTTP failures.
         Tracks rate limit budget from extensions.cost.throttleStatus.
         """
+        if is_write(query):
+            self._stop_unless_test_store()
         body: dict[str, Any] = {"query": query}
         if variables:
             body["variables"] = variables
@@ -189,14 +251,17 @@ class ShopifyClient:
         return self._handle_rest_response(resp)
 
     def rest_post(self, path: str, json: Any = None) -> Any:
+        self._stop_unless_test_store()
         resp = self._client.post(self._rest_url(path), json=json)
         return self._handle_rest_response(resp)
 
     def rest_put(self, path: str, json: Any = None) -> Any:
+        self._stop_unless_test_store()
         resp = self._client.put(self._rest_url(path), json=json)
         return self._handle_rest_response(resp)
 
     def rest_delete(self, path: str) -> Any:
+        self._stop_unless_test_store()
         resp = self._client.delete(self._rest_url(path))
         return self._handle_rest_response(resp)
 
