@@ -1,6 +1,6 @@
 cask "sudorev-installer" do
-  version "1.1.0"
-  sha256 "6e10f8c1f28faa1e805895079ef49ec1da28225c33d858845e658e2935378d62"
+  version "2.0.0"
+  sha256 "90bbd2dcd8816b39d45844b562403751574849dffe0d187ccfe9a1c03b97a99a"
 
   url "https://github.com/SudoRev/apps/releases/download/installer-v#{version}/SudoRev-Installer-#{version}.dmg"
   name "SudoRev Installer"
