@@ -150,6 +150,9 @@ define build-wheel  # $(1)=cli $(2)=plugin
 #   export PYTHONPATH=bin/.deps PATH=bin/.deps/bin:$$PATH
 	@echo "$(BLUE)==> Building $(1) wheel bundle for cowork plugin delivery$(NC)"
 	@mkdir -p cowork-payload/$(2)/wheels
+# Start empty: zip adds to a file that is there, so old packages would stay in the bundle, and it
+# stops on the small placeholder that Git LFS leaves when the real file was not downloaded.
+	@rm -f cowork-payload/$(2)/wheels/*.whl cowork-payload/$(2)/wheels/$(1)-bundle.zip
 	@docker run --rm \
 		-v "$(PWD)/src/$(1):/src" \
 		-v "$(PWD)/cowork-payload/$(2)/wheels:/out" -w /src \
