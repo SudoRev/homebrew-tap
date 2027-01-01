@@ -186,6 +186,7 @@ build-plugin-wheels: build-plugin-sudojira build-plugin-sudodocs build-plugin-su
 validate-wrappers: ## Tier 0 — the Docker wrappers' own logic, with stand-in brew and docker (seconds, offline)
 	@echo "$(BLUE)==> Tier 0: Wrapper tests$(NC)"
 	bash validation/wrappers/test-sudojira-wrapper.sh
+	bash validation/wrappers/test-sudoshop-wrapper.sh
 
 validate-audit: ## Tier 1 — brew audit + style in Docker (~30s)
 	@echo "$(BLUE)==> Tier 1: Formula audit$(NC)"
