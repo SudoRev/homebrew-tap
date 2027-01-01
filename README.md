@@ -7,8 +7,15 @@ SudoRev Homebrew tap — install all SudoRev CLI tools on a Mac in one command.
 ```bash
 # If you have this repo cloned locally (works whether repo is public or private):
 brew tap sudorev/tap /path/to/homebrew-tap
-brew install sudorev/tap/sudodeck
+brew trust sudorev/tap          # Homebrew 7 and later: a tap outside Homebrew's own needs your OK once
+brew install sudorev/tap/sudotools
 ```
+
+`sudotools` installs every tool. For one tool, name it instead, for example `sudorev/tap/sudodeck`.
+
+**Coming from the old names?** The installer app replaces them for you. By hand: take out the
+three old tools that are in the way (`brew uninstall --ignore-dependencies agent-cli ebdeck ebtranscripts`, those you
+have), then install as above.
 
 ## Private repo access
 
