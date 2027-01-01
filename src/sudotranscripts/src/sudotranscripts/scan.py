@@ -49,9 +49,9 @@ def discover_sessions(projects_root: Path, stages: dict[str, str]) -> list[Sessi
 
 # Our GitHub org names, compared without regard to case. A repo counts as ours only when the
 # org part of its remote is one of these exactly, so a lookalike org ("NotEarlBear/x",
-# "earlbear-fork/x") does not. When the org is renamed, add the new name here beside the old
-# one: clones made before the rename keep the old org in their remote.
-OUR_ORGS = ("earlbear",)
+# "earlbear-fork/x") does not. The old name stays: clones made before the rename keep the old
+# org in their remote.
+OUR_ORGS = ("sudorev", "earlbear")
 
 
 def remote_org(remote: str) -> str:

@@ -11,6 +11,8 @@ dependencies = [
 
 [project.scripts]
 sudodeck = "sudodeck.main:main"
+# The old name, for what still calls it.
+ebdeck = "sudodeck.main:main"
 
 [project.optional-dependencies]
 dev = [

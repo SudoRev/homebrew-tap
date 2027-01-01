@@ -21,6 +21,8 @@ dependencies = [
 
 [project.scripts]
 sudodocs = "sudodocs.main:main"
+# The old name, for what still calls it.
+ebdocs = "sudodocs.main:main"
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0", "ruff>=0.4"]

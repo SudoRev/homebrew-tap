@@ -15,17 +15,25 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # sudojira next to this script (a Homebrew install links both into one bin folder); otherwise the
 # one on PATH, which covers a source checkout of this repo (no bin/sudojira here) and a copy run from
 # somewhere else. load_credentials says so if neither is there.
+# ebjira is its name before the rename: a Mac that has not reinstalled its tools has only that one.
 if [ -x "$SCRIPT_DIR/sudojira" ]; then
     EBJIRA="$SCRIPT_DIR/sudojira"
 else
     EBJIRA="$(command -v sudojira || true)"
+    if [ -z "$EBJIRA" ] && [ -x "$SCRIPT_DIR/ebjira" ]; then EBJIRA="$SCRIPT_DIR/ebjira"; fi
+    if [ -z "$EBJIRA" ]; then EBJIRA="$(command -v ebjira || true)"; fi
+    # Only one that uses the account agent-cli picked (tap v1.2.1 and later). An older one reads .env by itself,
+    # so it could act as another account than the one agent-cli names.
+    case "$EBJIRA" in
+        */ebjira) grep -qs EBJIRA_USE_SHELL_SETTINGS "$EBJIRA" || { OLD_EBJIRA="$EBJIRA"; EBJIRA=""; } ;;
+    esac
 fi
 # The settings folder: SUDOREV_CONFIG_DIR, then the variable's old name, then ~/.config/sudorev, or the old
-# folder on a machine that has only that one. The same rule in every tool (rebrand plan, "Names still needed").
+# folder while only that one holds a .env (another tool may have made an empty new folder). The same rule in every tool (rebrand plan, "Names still needed").
 CONFIG_DIR="${SUDOREV_CONFIG_DIR:-${EARLBEAR_CONFIG_DIR:-}}"
 if [ -z "$CONFIG_DIR" ]; then
     CONFIG_DIR="$HOME/.config/sudorev"
-    if [ ! -d "$CONFIG_DIR" ] && [ -d "$HOME/.config/earlbear" ]; then CONFIG_DIR="$HOME/.config/earlbear"; fi
+    if [ ! -f "$CONFIG_DIR/.env" ] && [ -f "$HOME/.config/earlbear/.env" ]; then CONFIG_DIR="$HOME/.config/earlbear"; fi
 fi
 ENV_FILE="$CONFIG_DIR/.env"
 
@@ -118,14 +126,18 @@ load_credentials() {
     [ -n "$JIRA_API_TOKEN" ] || missing="$missing JIRA_API_TOKEN"
     if [ -n "$missing" ]; then
         if [ ! -f "$ENV_FILE" ]; then
-            echo "Error: $ENV_FILE not found. Run 'earlbear-setup' (from 'brew install earlbear/tap/earlbear') or the SudoRev Installer to write it." >&2
+            echo "Error: $ENV_FILE not found. Run 'sudosetup' (from 'brew install sudorev/tap/sudotools') or the SudoRev Installer to write it." >&2
         else
             echo "Error: not set in $ENV_FILE (or, for the token, the Keychain):$missing" >&2
         fi
         exit 1
     fi
+    if [ -z "$EBJIRA" ] && [ -n "${OLD_EBJIRA:-}" ]; then
+        echo "Error: sudojira not found, and $OLD_EBJIRA is too old: it would not use the Jira account chosen here. Install the new one with 'brew install sudorev/tap/sudojira'." >&2
+        exit 1
+    fi
     if [ -z "$EBJIRA" ]; then
-        echo "Error: sudojira not found next to $SCRIPT_DIR/agent-cli or on PATH. Install it with 'brew install earlbear/tap/sudojira'." >&2
+        echo "Error: sudojira not found next to $SCRIPT_DIR/agent-cli or on PATH. Install it with 'brew install sudorev/tap/sudojira'." >&2
         exit 1
     fi
 

@@ -30,15 +30,33 @@ def _setting(name: str) -> str:
     return os.environ.get(name) or os.environ.get(_OLD_NAMES[name], "")
 
 
-def _folder(parent: Path) -> Path:
-    """The company's folder in `parent`: the new name, or the old one on a machine that has only that."""
-    new, old = parent / "sudorev", parent / "earlbear"
+def _config_folder() -> Path:
+    """~/.config/sudorev, or the folder from before the rename while our settings are still there.
+
+    transcripts.toml is this tool's own file, so it decides; `.env` may be another tool's and only
+    settles it when neither folder has the first. An empty new folder never hides the old one.
+    """
+    new, old = Path.home() / ".config" / "sudorev", Path.home() / ".config" / "earlbear"
+
+    for name in ("transcripts.toml", ".env"):
+        for folder in (new, old):
+            if (folder / name).is_file():
+                return folder
     return old if old.is_dir() and not new.is_dir() else new
 
 
-CONFIG_DIR = Path(_setting("SUDOREV_CONFIG_DIR") or _folder(Path.home() / ".config"))
+def _saved_folder() -> Path:
+    """Where state and staged records are. Both the company's and the tool's folder had an old name."""
+    share = Path.home() / ".local" / "share"
+    new, old = share / "sudorev" / "sudotranscripts", share / "earlbear" / "ebtranscripts"
+    if new.is_dir() and any(new.iterdir()):
+        return new
+    return old if old.is_dir() else new
+
+
+CONFIG_DIR = Path(_setting("SUDOREV_CONFIG_DIR") or _config_folder())
 TOML_PATH = Path(_setting("SUDOTRANSCRIPTS_TOML") or CONFIG_DIR / "transcripts.toml")
-_SAVED = _folder(Path.home() / ".local" / "share") / "sudotranscripts"
+_SAVED = _saved_folder()
 STATE_PATH = Path(_setting("SUDOTRANSCRIPTS_STATE") or _SAVED / "state.json")
 STAGING_DIR = Path(_setting("SUDOTRANSCRIPTS_STAGING") or _SAVED / "staging")
 
@@ -97,8 +115,19 @@ def _load_env_file(path: Path) -> None:
         os.environ.setdefault(key, value)
 
 
+def _env_file() -> Path:
+    """The one settings .env that is read, whole: a key is never filled in from the other folder's file.
+
+    A named folder decides. Otherwise the new folder's file, and the old folder's only while the new one has
+    none (a Mac halfway through the rename can have transcripts.toml in one folder and .env in the other)."""
+    if _setting("SUDOREV_CONFIG_DIR"):
+        return CONFIG_DIR / ".env"
+    new, old = (Path.home() / ".config" / name / ".env" for name in ("sudorev", "earlbear"))
+    return old if old.is_file() and not new.is_file() else new
+
+
 def load_config() -> Config:
-    _load_env_file(CONFIG_DIR / ".env")
+    _load_env_file(_env_file())
 
     cfg = Config()
     cfg.supabase_url = os.environ.get("SUPABASE_PROJECT_URL", "")

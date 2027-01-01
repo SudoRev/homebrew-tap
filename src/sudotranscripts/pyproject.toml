@@ -12,6 +12,8 @@ dependencies = [
 
 [project.scripts]
 sudotranscripts = "sudotranscripts.main:main"
+# The old name, for services set up before the rename.
+ebtranscripts = "sudotranscripts.main:main"
 
 [project.optional-dependencies]
 # Local Postgres mode (docker-compose). Not needed for Supabase (REST) mode.
