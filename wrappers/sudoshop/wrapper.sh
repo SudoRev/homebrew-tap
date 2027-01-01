@@ -10,8 +10,8 @@ set -euo pipefail
 CONFIG_DIR="${SUDOREV_CONFIG_DIR:-${EARLBEAR_CONFIG_DIR:-}}"
 if [ -z "$CONFIG_DIR" ]; then
     CONFIG_DIR="$HOME/.config/sudorev"
-    # A machine set up before the company's name changed has only the old folder.
-    if [ ! -d "$CONFIG_DIR" ] && [ -d "$HOME/.config/earlbear" ]; then CONFIG_DIR="$HOME/.config/earlbear"; fi
+    # A machine set up before the company's name changed has its settings only in the old folder.
+    if [ ! -f "$CONFIG_DIR/.env" ] && [ -f "$HOME/.config/earlbear/.env" ]; then CONFIG_DIR="$HOME/.config/earlbear"; fi
 fi
 ENV_FILE="$CONFIG_DIR/.env"
 

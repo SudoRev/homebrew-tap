@@ -27,6 +27,7 @@ set -uo pipefail
 
 MARKETPLACE_REPO="SudoRev/marketplace-claude-plugins"
 MARKETPLACE_NAME="sudorev-claude-plugins"
+OLD_MARKETPLACE_NAME="earlbear-claude-plugins"   # its name before the company's changed
 
 GREEN='\033[0;32m'; YELLOW='\033[0;33m'; RED='\033[0;31m'; BLUE='\033[0;34m'; NC='\033[0m'
 
@@ -45,11 +46,11 @@ claude_cli() { env -u CLAUDECODE claude "$@"; }
 lower() { printf '%s' "$1" | tr '[:upper:]' '[:lower:]'; }
 
 # Print the source, repo, url, path and installLocation of the marketplace
-# registered under MARKETPLACE_NAME, one key=value per line (nothing if none is
+# registered under the name given, one key=value per line (nothing if none is
 # registered). `claude plugin marketplace list --json` prints one flat object
 # per marketplace, one key per line.
 registered_marketplace() {
-    claude_cli plugin marketplace list --json 2>/dev/null | awk -v name="$MARKETPLACE_NAME" '
+    claude_cli plugin marketplace list --json 2>/dev/null | awk -v name="$1" '
         /"name":/ { inside = ($0 ~ "\"" name "\"") }
         inside && /"(source|repo|url|path|installLocation)":/ {
             line = $0
@@ -116,7 +117,7 @@ echo "Marketplace: $MARKETPLACE_NAME (github.com/$MARKETPLACE_REPO)"
 echo ""
 
 # ── 1. Make sure the marketplace is the GitHub one ───────────────────────────
-entry="$(registered_marketplace)"
+entry="$(registered_marketplace "$MARKETPLACE_NAME")"
 source_kind="$(field "$entry" source)"
 source_repo="$(field "$entry" repo)"
 source_where="$(field "$entry" path)"
@@ -148,7 +149,7 @@ else
 fi
 
 # ── 2. Read the plugin list from the marketplace itself ──────────────────────
-location="$(field "$(registered_marketplace)" installLocation)"
+location="$(field "$(registered_marketplace "$MARKETPLACE_NAME")" installLocation)"
 manifest="$location/.claude-plugin/marketplace.json"
 if [ -z "$location" ] || [ ! -f "$manifest" ]; then
     echo -e "${RED}✗ Could not find the marketplace's plugin list at ${manifest}.${NC}"
@@ -190,6 +191,24 @@ for plugin in "${PLUGINS[@]}"; do
         printf '%s\n' "$output" | tail -1 | sed 's/^/      /'
     fi
 done
+
+# ── 4. Drop the same plugins under the marketplace's old name ────────────────
+# Left in place, every plugin would load twice. Only once all the new ones are in, and never a
+# developer's own checkout.
+old="$(registered_marketplace "$OLD_MARKETPLACE_NAME")"
+if [ -n "$old" ] && [ "${#failed[@]}" -eq 0 ]; then
+    old_path="$(field "$old" path)"
+    case "$(lower "$(field "$old" repo)$(field "$old" url)") $old_path" in
+        *earlbear/marketplace-claude-plugins*|*sudorev/marketplace-claude-plugins*|*plugins*/libexec/marketplace*) drop=1 ;;
+        *) if [ -n "$old_path" ] && [ ! -d "$old_path" ]; then drop=1; else drop=0; fi ;;
+    esac
+    if [ "$drop" = 1 ] && claude_cli plugin marketplace remove "$OLD_MARKETPLACE_NAME"; then
+        echo "Removed the same plugins under their old name ($OLD_MARKETPLACE_NAME)."
+    else
+        echo -e "${YELLOW}⚠ The plugins are also installed under their old name, so each loads twice.${NC}"
+        echo "  To remove the old ones: claude plugin marketplace remove $OLD_MARKETPLACE_NAME"
+    fi
+fi
 
 echo ""
 if [ "${#failed[@]}" -gt 0 ]; then

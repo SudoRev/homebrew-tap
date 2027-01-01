@@ -42,6 +42,9 @@ case "$out" in *made-up*) bad "the token's value is on the docker command line" 
 case "$out" in *"-e JIRA_USER_EMAIL"*) bad "a setting that is not set was passed in" ;;
   *) ok "a setting that is not set is not passed in" ;; esac
 
+case "$out" in *"-e JIRA_BASIC_AUTH= "*) ok "an encoded login in .env is switched off, so it can't pick another account" ;;
+  *) bad "an encoded login in .env would still win ($out)" ;; esac
+
 run SUDOJIRA_USE_SHELL_SETTINGS=1 JIRA_API_TOKEN=made-up
 # Docker lets an -e value win over --env-file wherever it sits; this only checks .env is still read.
 case "$out" in *"--env-file $tmp/cfg/.env -e JIRA_API_TOKEN"*)
