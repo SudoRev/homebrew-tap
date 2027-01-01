@@ -24,19 +24,10 @@ SudoRev Homebrew tap — Mac installer for all SudoRev CLI tooling.
 | `sudoplugins` | Shell script | Installs the plugins from the GitHub marketplace; needs `claude` on PATH and GitHub access to SudoRev |
 | `sudotools` | Meta (all deps) | One-liner setup entry point |
 
-## Casks
+## The setup app
 
-| Cask | Source repo | Notes |
-|---|---|---|
-| `sudorev-installer` | `SudoRev/apps` (private) | One-click setup wizard; DMG released from that repo |
-
-To update the cask after a new installer release: see `/release` skill Path B, or run:
-```bash
-# Download new DMG, compute sha256, patch Casks/sudorev-installer.rb
-curl -sL https://github.com/SudoRev/apps/releases/download/installer-vX.Y.Z/SudoRev-Installer-X.Y.Z.dmg \
-  -o /tmp/installer.dmg && shasum -a 256 /tmp/installer.dmg
-# Then edit Casks/sudorev-installer.rb: version + sha256
-```
+The setup app is not in this tap. Its file is in the private `SudoRev/apps` repo, which Homebrew can't read.
+Teammates download it from that repo's Releases page, signed in to GitHub.
 
 ## Credentials convention
 
