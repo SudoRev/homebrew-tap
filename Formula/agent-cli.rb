@@ -1,8 +1,8 @@
 class AgentCli < Formula
   desc "SudoRev cloud agent admin CLI - wraps sudojira with agent-specific commands"
   homepage "https://github.com/SudoRev/homebrew-tap"
-  url "https://github.com/SudoRev/homebrew-tap/archive/refs/tags/v1.2.0.tar.gz"
-  sha256 "1613bb363d5106328b1837dc6eced11020200b93474baa0015972e99e78d1a74"
+  url "https://github.com/SudoRev/homebrew-tap/archive/refs/tags/v2.0.0.tar.gz"
+  sha256 "4a8bdd98451c94061aa863a3a003d6409a53fd17b1757fac204db98ab182a30f"
   license "MIT"
 
   depends_on "sudorev/tap/sudojira"
