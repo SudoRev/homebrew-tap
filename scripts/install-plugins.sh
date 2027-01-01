@@ -198,9 +198,14 @@ done
 old="$(registered_marketplace "$OLD_MARKETPLACE_NAME")"
 if [ -n "$old" ] && [ "${#failed[@]}" -eq 0 ]; then
     old_path="$(field "$old" path)"
-    case "$(lower "$(field "$old" repo)$(field "$old" url)") $old_path" in
-        *earlbear/marketplace-claude-plugins*|*sudorev/marketplace-claude-plugins*|*plugins*/libexec/marketplace*) drop=1 ;;
-        *) if [ -n "$old_path" ] && [ ! -d "$old_path" ]; then drop=1; else drop=0; fi ;;
+    drop=0
+    # The GitHub name and the folder are judged apart: a checkout can sit in a folder named like the repo.
+    case "$(lower "$(field "$old" repo)$(field "$old" url)")" in
+        *earlbear/marketplace-claude-plugins*|*sudorev/marketplace-claude-plugins*) drop=1 ;;
+    esac
+    case "$old_path" in
+        */Cellar/*/libexec/marketplace*|*/opt/*/libexec/marketplace*) drop=1 ;;   # the copy an older formula installed
+        ?*) [ -d "$old_path" ] || drop=1 ;;
     esac
     if [ "$drop" = 1 ] && claude_cli plugin marketplace remove "$OLD_MARKETPLACE_NAME"; then
         echo "Removed the same plugins under their old name ($OLD_MARKETPLACE_NAME)."

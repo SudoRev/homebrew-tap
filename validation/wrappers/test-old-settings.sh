@@ -25,7 +25,7 @@ for tool in sudojira sudodocs sudoshop; do
 done
 
 echo "== plugins under the marketplace's old name =="
-mkdir -p "$tmp/market/.claude-plugin" "$tmp/checkout"
+mkdir -p "$tmp/market/.claude-plugin" "$tmp/earlbear/marketplace-claude-plugins" "$tmp/Cellar/earlbear-plugins/1.2.0/libexec/marketplace"
 printf '{"name":"m","plugins":[{"name":"one"}]}' > "$tmp/market/.claude-plugin/marketplace.json"
 cat > "$tmp/bin/claude" <<C
 #!/bin/bash
@@ -45,7 +45,10 @@ plugins '    "source": "github",
     "repo": "EarlBear/marketplace-claude-plugins"'
 has "$gone" "the old GitHub one is removed"
 plugins "    \"source\": \"directory\",
-    \"path\": \"$tmp/checkout\""
+    \"path\": \"$tmp/Cellar/earlbear-plugins/1.2.0/libexec/marketplace\""
+has "$gone" "the copy from the old Homebrew formula is removed"
+plugins "    \"source\": \"directory\",
+    \"path\": \"$tmp/earlbear/marketplace-claude-plugins\""
 has "each loads twice" "a developer's own checkout is kept, with a note"
 case "$out" in *"$gone"*) bad "a developer's own checkout was removed" ;; esac
 
