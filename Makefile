@@ -1,6 +1,6 @@
 .PHONY: help sync-sources bump-and-release release-plugin-wheels lfs-status install-hooks secret-scan-ci \
         validate validate-wrappers validate-audit validate-docker validate-smoke validate-vm tart-pull tart-build-base validate-cowork validate-plugin-wheels validate-cowork-sim cowork-sim-build-base \
-        build-plugin-wheels build-plugin-ebjira build-plugin-ebdocs build-plugin-ebshop build-plugin-ebdeck \
+        build-plugin-wheels build-plugin-sudojira build-plugin-sudodocs build-plugin-sudoshop build-plugin-sudodeck \
         clean clean-container-cache
 
 GREEN  := \033[0;32m
@@ -8,43 +8,43 @@ YELLOW := \033[0;33m
 BLUE   := \033[0;34m
 NC     := \033[0m
 
-EARLBEAR_ROOT ?= $(shell cd .. && pwd)
+SUDOREV_ROOT ?= $(shell cd .. && pwd)
 
 help: ## Show this help
-	@echo "$(BLUE)EarlBear Homebrew Tap$(NC)"
+	@echo "$(BLUE)SudoRev Homebrew Tap$(NC)"
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | \
 		awk 'BEGIN {FS = ":.*?## "}; {printf "  $(GREEN)%-22s$(NC) %s\n", $$1, $$2}'
 
 # ── Source sync ────────────────────────────────────────────────────────────────
 
-# Claude plugins are not copied here: the earlbear-plugins formula installs them
-# from the EarlBear/marketplace-claude-plugins repo (scripts/install-plugins.sh).
+# Claude plugins are not copied here: the sudoplugins formula installs them
+# from the SudoRev/marketplace-claude-plugins repo (scripts/install-plugins.sh).
 sync-sources: ## Copy latest CLI source from sibling repos into src/
-	@echo "$(BLUE)Syncing sources from $(EARLBEAR_ROOT)...$(NC)"
+	@echo "$(BLUE)Syncing sources from $(SUDOREV_ROOT)...$(NC)"
 	rsync -a --delete \
 		--exclude='tests/' --exclude='.venv/' --exclude='__pycache__/' \
 		--exclude='*.pyc' --exclude='dist/' \
-		$(EARLBEAR_ROOT)/earlbear-clis/jira-cli/    src/ebjira/
+		$(SUDOREV_ROOT)/earlbear-clis/jira-cli/    src/sudojira/
 	rsync -a --delete \
 		--exclude='tests/' --exclude='.venv/' --exclude='__pycache__/' \
 		--exclude='*.pyc' --exclude='dist/' \
-		$(EARLBEAR_ROOT)/earlbear-clis/gdocs-cli/   src/ebdocs/
+		$(SUDOREV_ROOT)/earlbear-clis/gdocs-cli/   src/sudodocs/
 	rsync -a --delete \
 		--exclude='tests/' --exclude='.venv/' --exclude='__pycache__/' \
 		--exclude='*.pyc' --exclude='dist/' \
-		$(EARLBEAR_ROOT)/earlbear-clis/shopify-cli/ src/ebshop/
+		$(SUDOREV_ROOT)/earlbear-clis/shopify-cli/ src/sudoshop/
 	rsync -a --delete \
 		--exclude='tests/' --exclude='.venv/' --exclude='__pycache__/' \
 		--exclude='*.pyc' --exclude='poc-figma/' --exclude='poc-marp/' \
 		--exclude='poc-pptx/' --exclude='poc-slidev/' --exclude='dist/' \
 		--exclude='assets/' --exclude='brands/' --exclude='content/' \
-		$(EARLBEAR_ROOT)/earlbear-clis/deck-cli/    src/ebdeck/
+		$(SUDOREV_ROOT)/earlbear-clis/deck-cli/    src/sudodeck/
 	rsync -a --delete \
 		--exclude='tests/' --exclude='scripts/' --exclude='.venv/' --exclude='__pycache__/' \
 		--exclude='*.pyc' --exclude='dist/' --exclude='.transcript-preview/' \
 		--exclude='transcripts/' \
-		$(EARLBEAR_ROOT)/earlbear-clis/transcripts-cli/ src/ebtranscripts/
-	cp $(EARLBEAR_ROOT)/earlbear-claude-agent/bin/agent-cli src/agent-cli/agent-cli.sh
+		$(SUDOREV_ROOT)/earlbear-clis/transcripts-cli/ src/sudotranscripts/
+	cp $(SUDOREV_ROOT)/earlbear-claude-agent/bin/agent-cli src/agent-cli/agent-cli.sh
 	chmod +x src/agent-cli/agent-cli.sh
 	@echo "$(GREEN)✓ Sources synced$(NC)"
 
@@ -121,28 +121,28 @@ secret-scan-ci: ## Scan the commits after BASE for secrets, as the GitHub check 
 
 # ── Cowork plugin wheels ────────────────────────────────────────────────────────
 #
-# Build pure-Python wheels for cowork plugin delivery. Because all EarlBear CLIs
+# Build pure-Python wheels for cowork plugin delivery. Because all SudoRev CLIs
 # are pure Python (no C extensions), a single wheel works on any architecture and
 # any glibc version — no PyInstaller, no cross-compilation needed.
 #
 # The wheel is pip-installed into bin/.venv inside the cowork project folder by
-# the EarlBear installer. The cowork shim calls bin/.venv/bin/<cli> directly.
+# the SudoRev installer. The cowork shim calls bin/.venv/bin/<cli> directly.
 #
 # Outputs: cowork-payload/<plugin>/wheels/<cli>-bundle.zip  (committed, in Git LFS)
 #          cowork-payload/<plugin>/wheels/*.whl             (gitignored scratch)
 # cowork-payload/ holds only the cowork tool builds and shims. It is not a
 # Claude plugin folder: the plugins themselves (skills, plugin.json) live in
-# the EarlBear/marketplace-claude-plugins repo.
+# the SudoRev/marketplace-claude-plugins repo.
 #
 # Usage:
 #   make build-plugin-wheels          # build wheels for all CLIs (~30s)
-#   make build-plugin-ebjira         # single CLI wheel
+#   make build-plugin-sudojira         # single CLI wheel
 
 define build-wheel  # $(1)=cli $(2)=plugin
 # Strategy: build the CLI wheel + all its transitive dependencies into a single
 # zip archive that can be pip-installed completely offline (no PyPI access needed
 # in the cowork VM). The archive is architecture-independent (py3-none-any) since
-# all EarlBear CLIs are pure Python with pure-Python dependencies.
+# all SudoRev CLIs are pure Python with pure-Python dependencies.
 #
 # Install in cowork:
 #   unzip -o <cli>-bundle.zip -d bin/.wheels/
@@ -150,6 +150,9 @@ define build-wheel  # $(1)=cli $(2)=plugin
 #   export PYTHONPATH=bin/.deps PATH=bin/.deps/bin:$$PATH
 	@echo "$(BLUE)==> Building $(1) wheel bundle for cowork plugin delivery$(NC)"
 	@mkdir -p cowork-payload/$(2)/wheels
+# Start empty: zip adds to a file that is there, so old packages would stay in the bundle, and it
+# stops on the small placeholder that Git LFS leaves when the real file was not downloaded.
+	@rm -f cowork-payload/$(2)/wheels/*.whl cowork-payload/$(2)/wheels/$(1)-bundle.zip
 	@docker run --rm \
 		-v "$(PWD)/src/$(1):/src" \
 		-v "$(PWD)/cowork-payload/$(2)/wheels:/out" -w /src \
@@ -164,34 +167,36 @@ define build-wheel  # $(1)=cli $(2)=plugin
 	ls -lh *.whl *.zip
 endef
 
-build-plugin-ebjira: ## Build ebjira wheel for cowork (~30s)
-	$(call build-wheel,ebjira,jira-manager)
+build-plugin-sudojira: ## Build sudojira wheel for cowork (~30s)
+	$(call build-wheel,sudojira,jira-manager)
 
-build-plugin-ebdocs: ## Build ebdocs wheel for cowork (~30s)
-	$(call build-wheel,ebdocs,earlbear-docs-manager)
+build-plugin-sudodocs: ## Build sudodocs wheel for cowork (~30s)
+	$(call build-wheel,sudodocs,earlbear-docs-manager)
 
-build-plugin-ebshop: ## Build ebshop wheel for cowork (~30s)
-	$(call build-wheel,ebshop,shopify-manager)
+build-plugin-sudoshop: ## Build sudoshop wheel for cowork (~30s)
+	$(call build-wheel,sudoshop,shopify-manager)
 
-build-plugin-ebdeck: ## Build ebdeck wheel for cowork (~30s)
-	$(call build-wheel,ebdeck,deck-manager)
+build-plugin-sudodeck: ## Build sudodeck wheel for cowork (~30s)
+	$(call build-wheel,sudodeck,deck-manager)
 
-build-plugin-wheels: build-plugin-ebjira build-plugin-ebdocs build-plugin-ebshop build-plugin-ebdeck ## Build pure-Python wheels for all CLIs (~2min total)
+build-plugin-wheels: build-plugin-sudojira build-plugin-sudodocs build-plugin-sudoshop build-plugin-sudodeck ## Build pure-Python wheels for all CLIs (~2min total)
 
 # ── Validation ─────────────────────────────────────────────────────────────────
 
 validate-wrappers: ## Tier 0 — the Docker wrappers' own logic, with stand-in brew and docker (seconds, offline)
 	@echo "$(BLUE)==> Tier 0: Wrapper tests$(NC)"
-	bash validation/wrappers/test-ebjira-wrapper.sh
+	bash validation/wrappers/test-sudojira-wrapper.sh
+	bash validation/wrappers/test-sudoshop-wrapper.sh
+	bash validation/wrappers/test-old-settings.sh
 
 validate-audit: ## Tier 1 — brew audit + style in Docker (~30s)
 	@echo "$(BLUE)==> Tier 1: Formula audit$(NC)"
-	docker build --platform linux/amd64 -t earlbear-audit -f validation/audit/Dockerfile .
+	docker build --platform linux/amd64 -t audit -f validation/audit/Dockerfile .
 	@echo "$(GREEN)✓ Audit passed$(NC)"
 
 validate-docker: ## Tier 2 — brew install in Docker (~5min, non-Docker formulas)
 	@echo "$(BLUE)==> Tier 2: Docker clean-install$(NC)"
-	docker build --no-cache --platform linux/amd64 -t earlbear-install-test -f validation/docker/Dockerfile .
+	docker build --no-cache --platform linux/amd64 -t install-test -f validation/docker/Dockerfile .
 	@echo "$(GREEN)✓ Docker install test passed$(NC)"
 
 validate-smoke: ## Tier 4 — every installed formula's commands answer --help with their own name (~1min; several more the first time, while Docker images build)
@@ -232,7 +237,7 @@ validate-vm: ## Tier 3 — full clean-room brew install from local source in Tar
 	}
 	bash validation/tart/tart-test.sh
 
-validate-plugin-wheels: ## Tier 5b — build wheel bundles for all 4 CLIs + run in ubuntu:24.04 ARM64 container (~5min, SKIP_BUILD=1 ~1min, CLI=ebjira for single)
+validate-plugin-wheels: ## Tier 5b — build wheel bundles for all 4 CLIs + run in ubuntu:24.04 ARM64 container (~5min, SKIP_BUILD=1 ~1min, CLI=sudojira for single)
 	@command -v docker >/dev/null 2>&1 || { \
 		echo "$(YELLOW)Docker not found — required for wheel build step.$(NC)"; \
 		exit 1; \
@@ -260,11 +265,11 @@ cowork-sim-build-base: ## Build linuxbrew base image for cowork-sim (~2min, one-
 		echo "$(YELLOW)cowork-sim-build-base requires Apple Silicon (arm64).$(NC)"; \
 		exit 1; \
 	}
-	@echo "$(BLUE)==> Building linuxbrew base image (earlbear-cowork-base:local)...$(NC)"
+	@echo "$(BLUE)==> Building linuxbrew base image (cowork-base:local)...$(NC)"
 	container build \
 		--platform linux/arm64 \
 		-f validation/cowork-sim/Dockerfile.base \
-		-t earlbear-cowork-base:local \
+		-t cowork-base:local \
 		.
 	@echo "$(GREEN)✓ Base image built. Subsequent validate-cowork-sim builds skip the ~2min Homebrew install.$(NC)"
 
@@ -313,12 +318,12 @@ validate: ## Run tiers 0+1+2+4 (CI=1: +VM; COWORK=1: +cowork devcontainer; PLUGI
 # ── Misc ───────────────────────────────────────────────────────────────────────
 
 clean: ## Remove Docker/container build cache and PyInstaller dist artifacts
-	docker rmi earlbear-audit earlbear-install-test 2>/dev/null || true
-	command -v container >/dev/null 2>&1 && container image rm earlbear-cowork-test:local 2>/dev/null || true
-	rm -rf src/ebjira/dist src/ebjira/build src/ebjira/*.spec \
-	       src/ebdocs/dist src/ebdocs/build src/ebdocs/*.spec \
-	       src/ebshop/dist src/ebshop/build src/ebshop/*.spec \
-	       src/ebdeck/dist src/ebdeck/build src/ebdeck/*.spec 2>/dev/null || true
+	docker rmi audit install-test 2>/dev/null || true
+	command -v container >/dev/null 2>&1 && container image rm cowork-test:local 2>/dev/null || true
+	rm -rf src/sudojira/dist src/sudojira/build src/sudojira/*.spec \
+	       src/sudodocs/dist src/sudodocs/build src/sudodocs/*.spec \
+	       src/sudoshop/dist src/sudoshop/build src/sudoshop/*.spec \
+	       src/sudodeck/dist src/sudodeck/build src/sudodeck/*.spec 2>/dev/null || true
 	@echo "$(GREEN)✓ Cleaned$(NC)"
 
 clean-container-cache: ## Remove stopped buildkit container (frees up ~20-30GB of build cache disk space)

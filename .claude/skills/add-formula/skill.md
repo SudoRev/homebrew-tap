@@ -1,6 +1,6 @@
 # /add-formula
 
-Scaffold a new Homebrew formula for the `earlbear/tap` tap.
+Scaffold a new Homebrew formula for the `sudorev/tap` tap.
 
 ## Usage
 
@@ -13,7 +13,7 @@ If `--type` is omitted, ask the user which type applies.
 ## Formula types
 
 ### `docker` — Docker-wrapped CLI
-Use when the CLI runs inside a Docker container (ebjira, ebdocs, ebshop pattern).
+Use when the CLI runs inside a Docker container (sudojira, sudodocs, sudoshop pattern).
 
 Structure:
 - `install` block: copies `src/<name>/*` + `wrappers/<name>/wrapper.sh` into `libexec/<name>/`, symlinks wrapper to `bin/<name>`
@@ -23,10 +23,10 @@ Structure:
 
 Must create:
 1. `Formula/<name>.rb` — from docker template below
-2. `wrappers/<name>/wrapper.sh` — reads `~/.config/earlbear/.env`, runs `docker run --rm -v ... <name> <args>`
+2. `wrappers/<name>/wrapper.sh` — reads `~/.config/sudorev/.env`, runs `docker run --rm -v ... <name> <args>`
 
 ### `python-venv` — Python virtualenv formula
-Use when the CLI is a Python package using `Language::Python::Virtualenv` (ebdeck pattern).
+Use when the CLI is a Python package using `Language::Python::Virtualenv` (sudodeck pattern).
 
 Structure:
 - `include Language::Python::Virtualenv`
@@ -39,7 +39,7 @@ Must create:
 1. `Formula/<name>.rb` — from python-venv template, with correct resource list from `src/<name>/pyproject.toml`
 
 ### `script` — Shell script formula
-Use for simple shell script wrappers (agent-cli, earlbear-plugins pattern).
+Use for simple shell script wrappers (agent-cli, sudoplugins pattern).
 
 Structure:
 - `install` block: install script files, chmod +x, symlink to bin
@@ -51,9 +51,9 @@ Structure:
 
 ```ruby
 class <ClassName> < Formula
-  desc "EarlBear <Name> CLI - Docker-wrapped <name>"
-  homepage "https://github.com/EarlBear/homebrew-tap"
-  url "https://github.com/EarlBear/homebrew-tap/archive/refs/tags/v1.0.0.tar.gz"
+  desc "SudoRev <Name> CLI - Docker-wrapped <name>"
+  homepage "https://github.com/SudoRev/homebrew-tap"
+  url "https://github.com/SudoRev/homebrew-tap/archive/refs/tags/v1.0.0.tar.gz"
   sha256 "0019dfc4b32d63c1392aa264aed2253c1e0c2fb09216f8e2cc269bbfb8bb49b5"
   license "MIT"
 
@@ -89,9 +89,9 @@ end
 class <ClassName> < Formula
   include Language::Python::Virtualenv
 
-  desc "EarlBear <Name> - <description>"
-  homepage "https://github.com/EarlBear/homebrew-tap"
-  url "https://github.com/EarlBear/homebrew-tap/archive/refs/tags/v1.0.0.tar.gz"
+  desc "SudoRev <Name> - <description>"
+  homepage "https://github.com/SudoRev/homebrew-tap"
+  url "https://github.com/SudoRev/homebrew-tap/archive/refs/tags/v1.0.0.tar.gz"
   sha256 "0019dfc4b32d63c1392aa264aed2253c1e0c2fb09216f8e2cc269bbfb8bb49b5"
   license "MIT"
 
@@ -150,7 +150,7 @@ end
 7. Update `README.md` formula status table
 8. Commit: `feat(<name>): add Homebrew formula`
 
-## Key gotchas (learned from ebdeck)
+## Key gotchas (learned from sudodeck)
 
 - `virtualenv_create` second arg must be the **binary name** (`python3.11`), NOT the formula name (`python@3.11`)
 - `pip_install_and_link` has no network access in Docker — ALL deps (including hatchling + its deps) must be declared as `resource` blocks

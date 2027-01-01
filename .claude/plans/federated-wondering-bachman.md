@@ -166,10 +166,10 @@ Expected output:
 ==> rsync tap source into VM...
 ==> Patching formula URLs + installing...
 ==> Running smoke tests...
-  ✓ ebdeck --help
-  ✓ ebjira (CONFIG_MISSING — expected)
-  ✓ ebdocs (CONFIG_MISSING — expected)
-  ✓ ebshop (CONFIG_MISSING — expected)
+  ✓ sudodeck --help
+  ✓ sudojira (CONFIG_MISSING — expected)
+  ✓ sudodocs (CONFIG_MISSING — expected)
+  ✓ sudoshop (CONFIG_MISSING — expected)
   ✓ agent-cli help
   ✓ earlbear-setup exists
 Results: 6 passed, 0 failed

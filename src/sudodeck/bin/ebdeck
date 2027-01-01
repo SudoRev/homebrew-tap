@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# The old name of sudodeck, kept while other repos and scripts still call it.
+# Said only to a person at a terminal: a program that reads both outputs together would get it before the JSON.
+if [ -t 2 ]; then echo "ebdeck is now sudodeck; please use the new name." >&2; fi
+# `make install` used to link ~/bin/ebdeck here, so follow links before looking for the file beside it.
+self="${BASH_SOURCE[0]}"
+while [ -L "$self" ]; do
+  to="$(readlink "$self")"
+  case "$to" in /*) self="$to" ;; *) self="$(dirname "$self")/$to" ;; esac
+done
+exec "$(cd "$(dirname "$self")" && pwd)/sudodeck" "$@"

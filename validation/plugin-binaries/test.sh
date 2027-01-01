@@ -14,12 +14,12 @@
 # Usage:
 #   bash validation/plugin-binaries/test.sh              # all 4 CLIs (~20min compile)
 #   SKIP_BUILD=1 bash validation/plugin-binaries/test.sh # reuse existing binaries (~2min)
-#   CLI=ebjira bash validation/plugin-binaries/test.sh   # single CLI (~5min compile)
+#   CLI=sudojira bash validation/plugin-binaries/test.sh   # single CLI (~5min compile)
 
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-CONTAINER_NAME="earlbear-plugin-test-$(date +%s)"
+CONTAINER_NAME="tap-plugin-test-$(date +%s)"
 UBUNTU_IMAGE="ubuntu:24.04"
 
 GREEN='\033[0;32m'; RED='\033[0;31m'; BLUE='\033[0;34m'; YELLOW='\033[0;33m'; NC='\033[0m'
@@ -60,19 +60,19 @@ trap cleanup EXIT
 # expected-help-grep is a case-insensitive pattern to confirm --help output looks right.
 
 declare -A CLI_PLUGINS=(
-    ["ebjira"]="jira-manager"
-    ["ebdocs"]="earlbear-docs-manager"
-    ["ebshop"]="shopify-manager"
-    ["ebdeck"]="deck-manager"
+    ["sudojira"]="jira-manager"
+    ["sudodocs"]="earlbear-docs-manager"
+    ["sudoshop"]="shopify-manager"
+    ["sudodeck"]="deck-manager"
 )
 declare -A CLI_HELPGREP=(
-    ["ebjira"]="ebjira\|jira\|usage"
-    ["ebdocs"]="ebdocs\|docs\|usage"
-    ["ebshop"]="ebshop\|shopify\|usage"
-    ["ebdeck"]="ebdeck\|deck\|usage"
+    ["sudojira"]="sudojira\|jira\|usage"
+    ["sudodocs"]="sudodocs\|docs\|usage"
+    ["sudoshop"]="sudoshop\|shopify\|usage"
+    ["sudodeck"]="sudodeck\|deck\|usage"
 )
 
-# Which CLIs to build (all by default; override with CLI=ebjira for a single one)
+# Which CLIs to build (all by default; override with CLI=sudojira for a single one)
 TARGET_CLI="${CLI:-}"
 
 # ── Step 1: Compile ───────────────────────────────────────────────────────────
@@ -135,7 +135,7 @@ sleep 2
 # ── Step 3: Verify ────────────────────────────────────────────────────────────
 
 echo ""
-echo "EarlBear Plugin Binary Smoke Tests (ubuntu:24.04 ARM64)"
+echo "SudoRev Plugin Binary Smoke Tests (ubuntu:24.04 ARM64)"
 echo "────────────────────────────────────────────────────────"
 
 check() {

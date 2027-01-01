@@ -1,6 +1,6 @@
 # Tier 5 — Cowork Devcontainer Validation
 
-Regression test for the EarlBear cowork devcontainer using
+Regression test for the SudoRev cowork devcontainer using
 [apple/container](https://github.com/apple/container).
 
 ## Requirements
@@ -57,16 +57,16 @@ runs 11 smoke checks inside the container via `container exec`:
 | Check | What it verifies |
 |---|---|
 | `brew --version` | Homebrew installed and functional |
-| `ebdeck --help` | Primary cowork CLI works |
-| ebdeck binary at brew bin | Install path correct |
-| `brew list earlbear-plugins` | Formula recorded as installed |
-| `install-plugins.sh` at libexec | Correct path (not `share/earlbear/`) |
+| `sudodeck --help` | Primary cowork CLI works |
+| sudodeck binary at brew bin | Install path correct |
+| `brew list sudoplugins` | Formula recorded as installed |
+| `install-plugins.sh` at libexec | Correct path (not `share/sudorev/`) |
 | `install-plugins.sh` executable | Post-create hook can run |
-| `install-plugins.sh` names `EarlBear/marketplace-claude-plugins` | Plugins come from the GitHub marketplace, not a local copy |
+| `install-plugins.sh` names `SudoRev/marketplace-claude-plugins` | Plugins come from the GitHub marketplace, not a local copy |
 | PATH contains linuxbrew bin | Shell environment correct |
 | WORKDIR is `/workspace` | Container starts in right directory |
 | `python3.11 --version` | Homebrew-managed Python available |
-| `ebdeck` Python package importable | venv wired correctly |
+| `sudodeck` Python package importable | venv wired correctly |
 
 ## Tap strategy
 

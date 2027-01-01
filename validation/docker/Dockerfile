@@ -32,7 +32,7 @@ RUN cd /home/linuxbrew && \
     LOCAL_SHA=$(sha256sum "/home/linuxbrew/tap-$TAG.tar.gz" | awk '{print $1}') && \
     for f in /home/linuxbrew/tap/Formula/*.rb; do \
       sed -i \
-        -e "s|url \"https://github.com/EarlBear/homebrew-tap/archive/refs/tags/v[0-9][0-9.]*\.tar\.gz\"|url \"$LOCAL_URL\"|g" \
+        -e "s|url \"https://github.com/SudoRev/homebrew-tap/archive/refs/tags/v[0-9][0-9.]*\.tar\.gz\"|url \"$LOCAL_URL\"|g" \
         "$f"; \
       awk -v sha="$LOCAL_SHA" -v url="$LOCAL_URL" \
         'index($0, url){found=1} \
@@ -50,45 +50,45 @@ RUN cd /home/linuxbrew && \
 RUN brew update
 
 # Tap locally (brew tap requires a git repo). Homebrew 7 refuses to load formulas from a
-# tap nobody has trusted, and `brew install earlbear` loads its tap dependencies, so trust it.
-RUN HOMEBREW_NO_AUTO_UPDATE=1 brew tap earlbear/tap /home/linuxbrew/tap && \
-    brew trust earlbear/tap
+# tap nobody has trusted, and `brew install sudotools` loads its tap dependencies, so trust it.
+RUN HOMEBREW_NO_AUTO_UPDATE=1 brew tap sudorev/tap /home/linuxbrew/tap && \
+    brew trust sudorev/tap
 
-# Install ebdeck (Python venv formula — no Docker required)
-RUN HOMEBREW_NO_AUTO_UPDATE=1 brew install earlbear/tap/ebdeck
+# Install sudodeck (Python venv formula — no Docker required)
+RUN HOMEBREW_NO_AUTO_UPDATE=1 brew install sudorev/tap/sudodeck
 
-# Install ebtranscripts (Python venv formula — no Docker required)
-RUN HOMEBREW_NO_AUTO_UPDATE=1 brew install earlbear/tap/ebtranscripts
+# Install sudotranscripts (Python venv formula — no Docker required)
+RUN HOMEBREW_NO_AUTO_UPDATE=1 brew install sudorev/tap/sudotranscripts
 
-# Install earlbear-plugins (shell script formula — installs the plugin installer only)
-RUN HOMEBREW_NO_AUTO_UPDATE=1 brew install earlbear/tap/earlbear-plugins && \
-    test -x "$(brew --prefix earlbear-plugins)/libexec/install-plugins.sh" && \
-    echo "✓ earlbear-plugins installer present"
+# Install sudoplugins (shell script formula — installs the plugin installer only)
+RUN HOMEBREW_NO_AUTO_UPDATE=1 brew install sudorev/tap/sudoplugins && \
+    test -x "$(brew --prefix sudoplugins)/libexec/install-plugins.sh" && \
+    echo "✓ sudoplugins installer present"
 
 # Install the Docker-wrapped formulas. They have no post_install: the wrapper
 # builds its Docker image on first run, so no Docker daemon is needed here.
-RUN HOMEBREW_NO_AUTO_UPDATE=1 brew install earlbear/tap/ebjira 2>&1 && \
-    test -x "$(brew --prefix)/bin/ebjira" && echo "✓ ebjira wrapper installed"
+RUN HOMEBREW_NO_AUTO_UPDATE=1 brew install sudorev/tap/sudojira 2>&1 && \
+    test -x "$(brew --prefix)/bin/sudojira" && echo "✓ sudojira wrapper installed"
 
-RUN HOMEBREW_NO_AUTO_UPDATE=1 brew install earlbear/tap/ebdocs 2>&1 && \
-    test -x "$(brew --prefix)/bin/ebdocs" && echo "✓ ebdocs wrapper installed"
+RUN HOMEBREW_NO_AUTO_UPDATE=1 brew install sudorev/tap/sudodocs 2>&1 && \
+    test -x "$(brew --prefix)/bin/sudodocs" && echo "✓ sudodocs wrapper installed"
 
-RUN HOMEBREW_NO_AUTO_UPDATE=1 brew install earlbear/tap/ebshop 2>&1 && \
-    test -x "$(brew --prefix)/bin/ebshop" && echo "✓ ebshop wrapper installed"
+RUN HOMEBREW_NO_AUTO_UPDATE=1 brew install sudorev/tap/sudoshop 2>&1 && \
+    test -x "$(brew --prefix)/bin/sudoshop" && echo "✓ sudoshop wrapper installed"
 
-# Install agent-cli (shell script, depends on ebjira)
-RUN HOMEBREW_NO_AUTO_UPDATE=1 brew install earlbear/tap/agent-cli 2>&1 && \
+# Install agent-cli (shell script, depends on sudojira)
+RUN HOMEBREW_NO_AUTO_UPDATE=1 brew install sudorev/tap/agent-cli 2>&1 && \
     echo "✓ agent-cli installed"
 
-# Install earlbear meta-formula (all deps already installed above)
-RUN HOMEBREW_NO_AUTO_UPDATE=1 brew install earlbear/tap/earlbear 2>&1 && \
-    echo "✓ earlbear meta-formula installed"
+# Install sudotools meta-formula (all deps already installed above)
+RUN HOMEBREW_NO_AUTO_UPDATE=1 brew install sudorev/tap/sudotools 2>&1 && \
+    echo "✓ sudotools meta-formula installed"
 
 # Smoke tests
-RUN ebdeck --help && echo "✓ ebdeck smoke test passed"
-RUN test -x "$(brew --prefix)/bin/ebdocs" && echo "✓ ebdocs binary present"
-RUN test -x "$(brew --prefix)/bin/ebshop" && echo "✓ ebshop binary present"
+RUN sudodeck --help && echo "✓ sudodeck smoke test passed"
+RUN test -x "$(brew --prefix)/bin/sudodocs" && echo "✓ sudodocs binary present"
+RUN test -x "$(brew --prefix)/bin/sudoshop" && echo "✓ sudoshop binary present"
 RUN test -x "$(brew --prefix)/bin/agent-cli" && echo "✓ agent-cli binary present"
-RUN test -x "$(brew --prefix)/bin/earlbear-setup" && echo "✓ earlbear-setup binary present"
+RUN test -x "$(brew --prefix)/bin/sudosetup" && echo "✓ sudosetup binary present"
 
 RUN echo "✓ Docker validation complete"

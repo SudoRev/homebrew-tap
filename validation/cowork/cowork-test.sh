@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# cowork-test.sh — regression test for the EarlBear cowork devcontainer.
+# cowork-test.sh — regression test for the SudoRev cowork devcontainer.
 # Builds the devcontainer image using apple/container, runs smoke tests inside
 # it via `container exec`, then cleans up.
 #
@@ -14,8 +14,8 @@
 
 set -euo pipefail
 
-IMAGE_TAG="earlbear-cowork-test:local"
-CONTAINER_NAME="earlbear-cowork-$(date +%s)"
+IMAGE_TAG="cowork-test:local"
+CONTAINER_NAME="tap-cowork-$(date +%s)"
 REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 
 GREEN='\033[0;32m'; RED='\033[0;31m'; BLUE='\033[0;34m'; YELLOW='\033[0;33m'; NC='\033[0m'
@@ -94,34 +94,34 @@ check() {
 # ── Smoke tests ───────────────────────────────────────────────────────────────
 
 echo ""
-echo "EarlBear Cowork Devcontainer Smoke Tests"
+echo "SudoRev Cowork Devcontainer Smoke Tests"
 echo "────────────────────────────────────────"
 
 # Homebrew runtime
 check "brew --version"                brew --version
 
-# ebdeck — primary cowork CLI
-check "ebdeck --help"                 ebdeck --help
-check "ebdeck binary at brew bin"     test -x /home/linuxbrew/.linuxbrew/bin/ebdeck
+# sudodeck — primary cowork CLI
+check "sudodeck --help"                 sudodeck --help
+check "sudodeck binary at brew bin"     test -x /home/linuxbrew/.linuxbrew/bin/sudodeck
 
-# earlbear-plugins formula
-check "brew list earlbear-plugins"    brew list --formula earlbear/tap/earlbear-plugins
+# sudoplugins formula
+check "brew list sudoplugins"    brew list --formula sudorev/tap/sudoplugins
 check "install-plugins.sh at libexec" \
-    test -f /home/linuxbrew/.linuxbrew/opt/earlbear-plugins/libexec/install-plugins.sh
+    test -f /home/linuxbrew/.linuxbrew/opt/sudoplugins/libexec/install-plugins.sh
 check "install-plugins.sh executable" \
-    test -x /home/linuxbrew/.linuxbrew/opt/earlbear-plugins/libexec/install-plugins.sh
+    test -x /home/linuxbrew/.linuxbrew/opt/sudoplugins/libexec/install-plugins.sh
 check "install-plugins.sh uses the GitHub marketplace" \
-    grep -q "EarlBear/marketplace-claude-plugins" /home/linuxbrew/.linuxbrew/opt/earlbear-plugins/libexec/install-plugins.sh
+    grep -q "SudoRev/marketplace-claude-plugins" /home/linuxbrew/.linuxbrew/opt/sudoplugins/libexec/install-plugins.sh
 
 # Structural invariants
 check "PATH includes linuxbrew bin" \
     bash -c 'echo "$PATH" | grep -q /home/linuxbrew/.linuxbrew/bin'
 check "WORKDIR is /workspace"         bash -c 'test "$(pwd)" = /workspace'
 
-# Python toolchain (ebdeck venv dependency)
+# Python toolchain (sudodeck venv dependency)
 check "python3.11 available"          python3.11 --version
-check "ebdeck Python package importable" \
-    bash -c '/home/linuxbrew/.linuxbrew/opt/ebdeck/libexec/venv/bin/python -c "import ebdeck"'
+check "sudodeck Python package importable" \
+    bash -c '/home/linuxbrew/.linuxbrew/opt/sudodeck/libexec/venv/bin/python -c "import sudodeck"'
 
 # ── Results ───────────────────────────────────────────────────────────────────
 

@@ -1,1 +1,0 @@
-"""ebdeck command groups."""

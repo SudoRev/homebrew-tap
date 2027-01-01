@@ -13,7 +13,7 @@ RUN useradd -m -s /bin/bash linuxbrew && \
     echo 'linuxbrew ALL=(ALL) NOPASSWD:ALL' >> /etc/sudoers
 
 # Copy tap source into image (no GitHub auth required — build from repo root)
-# container build -f devcontainer/Dockerfile -t earlbear-cowork:local .
+# container build -f devcontainer/Dockerfile -t cowork:local .
 COPY --chown=linuxbrew:linuxbrew . /tmp/tap-src/
 
 USER linuxbrew
@@ -44,7 +44,7 @@ RUN cd /home/linuxbrew && \
     LOCAL_SHA=$(sha256sum "/home/linuxbrew/tap-$TAG.tar.gz" | awk '{print $1}') && \
     for f in /home/linuxbrew/tap/Formula/*.rb; do \
       sed -i \
-        -e "s|url \"https://github.com/EarlBear/homebrew-tap/archive/refs/tags/v[0-9][0-9.]*\.tar\.gz\"|url \"$LOCAL_URL\"|g" \
+        -e "s|url \"https://github.com/SudoRev/homebrew-tap/archive/refs/tags/v[0-9][0-9.]*\.tar\.gz\"|url \"$LOCAL_URL\"|g" \
         "$f"; \
       awk -v sha="$LOCAL_SHA" -v url="$LOCAL_URL" \
         'index($0, url){found=1} \
@@ -56,13 +56,13 @@ RUN cd /home/linuxbrew && \
     git commit -m "patch local urls"
 
 # Tap from local git repo (no network auth required)
-RUN HOMEBREW_NO_AUTO_UPDATE=1 brew tap earlbear/tap /home/linuxbrew/tap
+RUN HOMEBREW_NO_AUTO_UPDATE=1 brew tap sudorev/tap /home/linuxbrew/tap
 
 # Install non-Docker formulas only (no Docker daemon in cowork container)
-# - ebdeck: Python venv orchestrator (the primary cowork tool)
-# - earlbear-plugins: installs install-plugins.sh (plugins come from the GitHub marketplace)
+# - sudodeck: Python venv orchestrator (the primary cowork tool)
+# - sudoplugins: installs install-plugins.sh (plugins come from the GitHub marketplace)
 RUN HOMEBREW_NO_AUTO_UPDATE=1 brew install --build-from-source \
-    earlbear/tap/ebdeck \
-    earlbear/tap/earlbear-plugins
+    sudorev/tap/sudodeck \
+    sudorev/tap/sudoplugins
 
 WORKDIR /workspace

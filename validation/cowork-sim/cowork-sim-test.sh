@@ -4,8 +4,8 @@
 # What this tests:
 #   1. Fresh ubuntu:24.04 ARM64 container (no pre-installed tooling)
 #   2. Install Homebrew (linuxbrew) from scratch (NONINTERACTIVE)
-#   3. Tap earlbear/tap from the local repo (not GitHub)
-#   4. brew install ebdeck (Python venv formula — most complex formula)
+#   3. Tap sudorev/tap from the local repo (not GitHub)
+#   4. brew install sudodeck (Python venv formula — most complex formula)
 #   5. Mount each cowork-payload/<plugin>/ (shim + Linux builds) as a simulated
 #      cowork plugin directory
 #   6. Run each cowork shim (bin/<cli>) and verify:
@@ -32,8 +32,8 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-CONTAINER_NAME="earlbear-cowork-sim-$(date +%s)"
-IMAGE_TAG="earlbear-cowork-sim:local"
+CONTAINER_NAME="cowork-sim-$(date +%s)"
+IMAGE_TAG="cowork-sim:local"
 UBUNTU_IMAGE="ubuntu:24.04"
 
 GREEN='\033[0;32m'; RED='\033[0;31m'; BLUE='\033[0;34m'; YELLOW='\033[0;33m'; NC='\033[0m'
@@ -66,8 +66,8 @@ trap cleanup EXIT
 
 if [[ "${SKIP_BUILD:-0}" == "1" ]]; then
     echo -e "${BLUE}==> Skipping compile (SKIP_BUILD=1) — using existing binaries${NC}"
-    # Verify at least ebjira exists
-    if [[ ! -f "$REPO_ROOT/cowork-payload/jira-manager/bin/ebjira-aarch64-linux" ]]; then
+    # Verify at least sudojira exists
+    if [[ ! -f "$REPO_ROOT/cowork-payload/jira-manager/bin/sudojira-aarch64-linux" ]]; then
         echo -e "${RED}No compiled binaries found. Run 'make build-plugin-binaries SKIP_AMD=1' first.${NC}"
         exit 1
     fi
@@ -93,8 +93,8 @@ else
     # Check whether the base image exists. If not, build it first (~2min one-time cost).
     # The base contains linuxbrew only; the sim image adds tap + brew install.
     # Splitting means formula changes only rebuild the sim layer, not linuxbrew.
-    BASE_IMAGE_TAG="earlbear-cowork-base:local"
-    if ! container image list 2>/dev/null | grep -q "earlbear-cowork-base"; then
+    BASE_IMAGE_TAG="cowork-base:local"
+    if ! container image list 2>/dev/null | grep -q "cowork-base"; then
         echo -e "${YELLOW}Base image ($BASE_IMAGE_TAG) not found — building it now (~2min, one-time).${NC}"
         echo    "    Tip: run 'make cowork-sim-build-base' once to pre-build this separately."
         container build \
@@ -105,7 +105,7 @@ else
         echo -e "${GREEN}✓ Base image built: $BASE_IMAGE_TAG${NC}"
     fi
 
-    echo    "    Building sim layer (tap + brew install ebdeck + earlbear-plugins)..."
+    echo    "    Building sim layer (tap + brew install sudodeck + sudoplugins)..."
     echo    "    Re-run with SKIP_BREW=1 to skip this step."
 
     container build \
@@ -202,10 +202,10 @@ sleep 3
 # ── Step 5: Smoke tests ───────────────────────────────────────────────────────
 
 echo ""
-echo "EarlBear Cowork Simulation Smoke Tests"
+echo "SudoRev Cowork Simulation Smoke Tests"
 echo "═══════════════════════════════════════════════════════════"
 echo "Container: $CONTAINER_NAME"
-echo "Image:     $IMAGE_TAG (ubuntu:24.04 + linuxbrew + earlbear tap)"
+echo "Image:     $IMAGE_TAG (ubuntu:24.04 + linuxbrew + sudorev tap)"
 echo "Plugins:   mounted at /mnt/<plugin>/"
 echo "Shim lib:  mounted at /mnt/.cowork-lib/shim.sh (stub)"
 echo ""
@@ -244,28 +244,28 @@ check_output() {
 # ── Homebrew health ──────────────────────────────────────────────────────────
 echo "Homebrew environment:"
 check "brew --version" /home/linuxbrew/.linuxbrew/bin/brew --version
-check "ebdeck installed via brew" \
-    test -x /home/linuxbrew/.linuxbrew/bin/ebdeck
-check "ebdeck --help" /home/linuxbrew/.linuxbrew/bin/ebdeck --help
+check "sudodeck installed via brew" \
+    test -x /home/linuxbrew/.linuxbrew/bin/sudodeck
+check "sudodeck --help" /home/linuxbrew/.linuxbrew/bin/sudodeck --help
 
 # ── Plugin shim tests ────────────────────────────────────────────────────────
 # Note: bash 3.2 (macOS default) does not support declare -A associative arrays.
 # Use parallel indexed arrays instead.
 
-SHIM_CLIS=(ebjira ebdocs ebshop ebdeck)
+SHIM_CLIS=(sudojira sudodocs sudoshop sudodeck)
 SHIM_DIRS=(jira-manager earlbear-docs-manager shopify-manager deck-manager)
 
 get_plugin_dir() {
     local cli="$1"
     case "$cli" in
-        ebjira)  echo "jira-manager" ;;
-        ebdocs)  echo "earlbear-docs-manager" ;;
-        ebshop)  echo "shopify-manager" ;;
-        ebdeck)  echo "deck-manager" ;;
+        sudojira)  echo "jira-manager" ;;
+        sudodocs)  echo "earlbear-docs-manager" ;;
+        sudoshop)  echo "shopify-manager" ;;
+        sudodeck)  echo "deck-manager" ;;
     esac
 }
 
-for cli in ebjira ebdocs ebshop ebdeck; do
+for cli in sudojira sudodocs sudoshop sudodeck; do
     plugin="$(get_plugin_dir "$cli")"
     shim="/mnt/${plugin}/bin/${cli}"
     binary="/mnt/${plugin}/bin/${cli}-aarch64-linux"
@@ -289,10 +289,10 @@ done
 # ── Linker sanity (no glibc mismatch) ────────────────────────────────────────
 echo ""
 echo "  Linker checks:"
-for cli in ebjira ebdocs ebshop ebdeck; do
+for cli in sudojira sudodocs sudoshop sudodeck; do
     plugin="$(get_plugin_dir "$cli")"
     binary="/mnt/${plugin}/bin/${cli}-aarch64-linux"
-    check_output "$cli: no linker errors" "ebjira|ebdocs|ebshop|ebdeck|jira|docs|shop|deck|[Uu]sage|help|config_missing|not connected" \
+    check_output "$cli: no linker errors" "sudojira|sudodocs|sudoshop|sudodeck|jira|docs|shop|deck|[Uu]sage|help|config_missing|not connected" \
         bash -c "\"$binary\" --help 2>&1; true"
 done
 

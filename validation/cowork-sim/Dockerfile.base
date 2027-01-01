@@ -3,7 +3,7 @@ FROM ubuntu:24.04
 #
 # Contains ubuntu:24.04 + apt deps + Homebrew (linuxbrew) only.
 # Built once via: make cowork-sim-build-base
-# Tagged as:      earlbear-cowork-base:local
+# Tagged as:      cowork-base:local
 #
 # Splitting linuxbrew install into a separate image avoids the ~2min
 # Homebrew install on every sim image rebuild. The base only needs

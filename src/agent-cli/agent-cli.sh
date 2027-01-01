@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# agent-cli — Admin CLI for the EarlBear cloud agent (Earl).
+# agent-cli — Admin CLI for the SudoRev cloud agent (Earl).
 #
-# Wraps ebjira to provide agent-specific operational commands:
+# Wraps sudojira to provide agent-specific operational commands:
 # queue management, status dashboards, feedback, approvals, and check-ins.
 #
 # Usage: agent-cli <command> [args...]
@@ -12,15 +12,30 @@ set -euo pipefail
 # ── Paths ──
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-# ebjira next to this script (a Homebrew install links both into one bin folder); otherwise the
-# one on PATH, which covers a source checkout of this repo (no bin/ebjira here) and a copy run from
+# sudojira next to this script (a Homebrew install links both into one bin folder); otherwise the
+# one on PATH, which covers a source checkout of this repo (no bin/sudojira here) and a copy run from
 # somewhere else. load_credentials says so if neither is there.
-if [ -x "$SCRIPT_DIR/ebjira" ]; then
-    EBJIRA="$SCRIPT_DIR/ebjira"
+# ebjira is its name before the rename: a Mac that has not reinstalled its tools has only that one.
+if [ -x "$SCRIPT_DIR/sudojira" ]; then
+    EBJIRA="$SCRIPT_DIR/sudojira"
 else
-    EBJIRA="$(command -v ebjira || true)"
+    EBJIRA="$(command -v sudojira || true)"
+    if [ -z "$EBJIRA" ] && [ -x "$SCRIPT_DIR/ebjira" ]; then EBJIRA="$SCRIPT_DIR/ebjira"; fi
+    if [ -z "$EBJIRA" ]; then EBJIRA="$(command -v ebjira || true)"; fi
+    # Only one that uses the account agent-cli picked (tap v1.2.1 and later). An older one reads .env by itself,
+    # so it could act as another account than the one agent-cli names.
+    case "$EBJIRA" in
+        */ebjira) grep -qs EBJIRA_USE_SHELL_SETTINGS "$EBJIRA" || { OLD_EBJIRA="$EBJIRA"; EBJIRA=""; } ;;
+    esac
 fi
-ENV_FILE="${EARLBEAR_CONFIG_DIR:-$HOME/.config/earlbear}/.env"
+# The settings folder: SUDOREV_CONFIG_DIR, then the variable's old name, then ~/.config/sudorev, or the old
+# folder while only that one holds a .env (another tool may have made an empty new folder). The same rule in every tool (rebrand plan, "Names still needed").
+CONFIG_DIR="${SUDOREV_CONFIG_DIR:-${EARLBEAR_CONFIG_DIR:-}}"
+if [ -z "$CONFIG_DIR" ]; then
+    CONFIG_DIR="$HOME/.config/sudorev"
+    if [ ! -f "$CONFIG_DIR/.env" ] && [ -f "$HOME/.config/earlbear/.env" ]; then CONFIG_DIR="$HOME/.config/earlbear"; fi
+fi
+ENV_FILE="$CONFIG_DIR/.env"
 
 # ── Load credentials ──
 # The Jira address, email and token are taken together, from one place, so a token is never sent
@@ -28,10 +43,13 @@ ENV_FILE="${EARLBEAR_CONFIG_DIR:-$HOME/.config/earlbear}/.env"
 #   - the shell, when it sets all three (JIRA_BASE_URL, JIRA_USER_EMAIL, JIRA_API_TOKEN);
 #   - otherwise .env, with the macOS Keychain filling in the token only when .env has none. A
 #     shell that sets some but not all of them is ignored, with a warning.
-# .env before the Keychain, so agent-cli uses the same token as a plain `ebjira` run by hand.
-# ebjira's Docker wrapper is told (EBJIRA_USE_SHELL_SETTINGS) to pass these exact values into the
-# container, so what agent-cli checks here is what ebjira uses. Only the wrapper in homebrew-tap
-# v1.2.1 and later does that (tap PR #8); an older one reads .env alone, so release the two together.
+# .env before the Keychain, so agent-cli uses the same token as a plain `sudojira` run by hand.
+# sudojira's Docker wrapper is told (EBJIRA_USE_SHELL_SETTINGS) to pass these exact values into the
+# container. Only the wrapper in homebrew-tap v1.2.1 and later (tap PR #8) does that, and only with
+# it is what agent-cli checks here what sudojira uses. An older wrapper reads .env alone and needs the
+# file to exist, so this change must not reach people before v1.2.1 ships.
+# The project key and check-in epic come from the same place as the set: when the shell's set names
+# another site than .env, they are not read from .env either (the project then defaults to EARL).
 # Non-secret config is read from .env via grep. Never source the whole .env — avoids
 # bulk-exporting all vars into the shell.
 # Loaded only by commands that talk to Jira, after their arguments are checked, so `help` and a
@@ -41,38 +59,66 @@ ENV_FILE="${EARLBEAR_CONFIG_DIR:-$HOME/.config/earlbear}/.env"
 _keychain_get() {
     security find-generic-password -a "${USER:-$(id -un)}" -s "earlbear.$1" -w 2>/dev/null || true
 }
-# The last line for the key wins, as when a shell reads the file; one pair of surrounding quotes and
-# Windows line endings are dropped. A key missing from .env is an empty answer, not a failure: under
-# `set -euo pipefail` grep's "no match" would otherwise end the script silently.
+# The last line for the key wins, as when a shell reads the file; an `export ` in front is allowed,
+# and Windows line endings are dropped. A quoted value ends at its closing quote; an unquoted one at
+# a ` #` comment, with trailing spaces dropped. A key missing from .env is an empty answer, not a
+# failure: under `set -euo pipefail` grep's "no match" would otherwise end the script silently.
 _env_get() {
     local v
-    v="$(grep -s "^$1=" "$ENV_FILE" | tail -n1 | cut -d= -f2- | tr -d '\r' || true)"
+    v="$(grep -sE "^(export[[:space:]]+)?$1=" "$ENV_FILE" | tail -n1 | cut -d= -f2- | tr -d '\r' || true)"
     case "$v" in
-        \"*\") v="${v#\"}"; v="${v%\"}" ;;
-        \'*\') v="${v#\'}"; v="${v%\'}" ;;
+        \"*\"*) v="${v#\"}"; v="${v%%\"*}" ;;
+        \'*\'*) v="${v#\'}"; v="${v%%\'*}" ;;
+        *)
+            v="${v%%[[:space:]]#*}"
+            v="${v%"${v##*[![:space:]]}"}"
+            ;;
     esac
     printf '%s' "$v"
 }
 
 load_credentials() {
+    # Whether the project key and check-in epic may fall back to .env.
+    local from_file=1
     if [ -n "${JIRA_BASE_URL:-}" ] && [ -n "${JIRA_USER_EMAIL:-}" ] && [ -n "${JIRA_API_TOKEN:-}" ]; then
-        :   # the shell's set, whole
+        # The shell's set, whole. Say so when .env names another site or account, so a set exported
+        # for some other tool (or an agent's own account) never acts here unnoticed.
+        local file_url file_email
+        file_url="$(_env_get JIRA_BASE_URL)"
+        file_email="$(_env_get JIRA_USER_EMAIL)"
+        # A trailing slash names the same site.
+        if [ -n "$file_url" ] && [ "${file_url%/}" != "${JIRA_BASE_URL%/}" ]; then
+            # .env is for another site, so its project and epic would be that site's too.
+            from_file=0
+            echo "Note: using the shell's JIRA_BASE_URL, JIRA_USER_EMAIL and JIRA_API_TOKEN ($JIRA_USER_EMAIL on $JIRA_BASE_URL), not the ones in $ENV_FILE. JIRA_PROJECT and CHECKIN_EPIC_KEY are not read from that file either: set them in the shell (the project defaults to EARL)." >&2
+        elif [ -n "$file_email" ] && [ "$file_email" != "$JIRA_USER_EMAIL" ]; then
+            echo "Note: using the shell's JIRA_BASE_URL, JIRA_USER_EMAIL and JIRA_API_TOKEN ($JIRA_USER_EMAIL on $JIRA_BASE_URL), not the ones in $ENV_FILE." >&2
+        else
+            # Same account as .env, or no .env at all: still say whose account acts, so a command run
+            # in an agent's session (prime-agent-env exports its set) is never quietly the agent's.
+            echo "Using Jira as $JIRA_USER_EMAIL on $JIRA_BASE_URL (from the shell)." >&2
+        fi
     else
         local partial=""
         [ -z "${JIRA_BASE_URL:-}" ] || partial="$partial JIRA_BASE_URL"
         [ -z "${JIRA_USER_EMAIL:-}" ] || partial="$partial JIRA_USER_EMAIL"
         [ -z "${JIRA_API_TOKEN:-}" ] || partial="$partial JIRA_API_TOKEN"
         if [ -n "$partial" ]; then
-            echo "Warning: the shell sets only$partial, not all of JIRA_BASE_URL, JIRA_USER_EMAIL and JIRA_API_TOKEN, so it is ignored and all three come from $ENV_FILE." >&2
+            echo "Warning: the shell sets only$partial, not all of JIRA_BASE_URL, JIRA_USER_EMAIL and JIRA_API_TOKEN, so the shell's are ignored and $ENV_FILE is used (with the token from the Keychain when the file has none)." >&2
         fi
         JIRA_BASE_URL="$(_env_get JIRA_BASE_URL)"
         JIRA_USER_EMAIL="$(_env_get JIRA_USER_EMAIL)"
         JIRA_API_TOKEN="$(_env_get JIRA_API_TOKEN)"
         JIRA_API_TOKEN="${JIRA_API_TOKEN:-$(_keychain_get JIRA_API_TOKEN)}"
     fi
-    # The project key names no host and holds no secret, so the shell may set it on its own.
-    JIRA_PROJECT="${JIRA_PROJECT:-$(_env_get JIRA_PROJECT)}"
+    # The project key and epic name no host and hold no secret, so the shell may set them on their
+    # own; .env fills in the rest only when it is for the same site as the set in use.
+    if [ "$from_file" = 1 ]; then
+        JIRA_PROJECT="${JIRA_PROJECT:-$(_env_get JIRA_PROJECT)}"
+        CHECKIN_EPIC_KEY="${CHECKIN_EPIC_KEY:-$(_env_get CHECKIN_EPIC_KEY)}"
+    fi
     JIRA_PROJECT="${JIRA_PROJECT:-EARL}"
+    CHECKIN_EPIC_KEY="${CHECKIN_EPIC_KEY:-}"
 
     local missing=""
     [ -n "$JIRA_BASE_URL" ] || missing="$missing JIRA_BASE_URL"
@@ -80,21 +126,23 @@ load_credentials() {
     [ -n "$JIRA_API_TOKEN" ] || missing="$missing JIRA_API_TOKEN"
     if [ -n "$missing" ]; then
         if [ ! -f "$ENV_FILE" ]; then
-            echo "Error: $ENV_FILE not found. Run the EarlBear Installer or 'make keychain-to-env'." >&2
+            echo "Error: $ENV_FILE not found. Run 'sudosetup' (from 'brew install sudorev/tap/sudotools') or the SudoRev Installer to write it." >&2
         else
             echo "Error: not set in $ENV_FILE (or, for the token, the Keychain):$missing" >&2
         fi
         exit 1
     fi
+    if [ -z "$EBJIRA" ] && [ -n "${OLD_EBJIRA:-}" ]; then
+        echo "Error: sudojira not found, and $OLD_EBJIRA is too old: it would not use the Jira account chosen here. Install the new one with 'brew install sudorev/tap/sudojira'." >&2
+        exit 1
+    fi
     if [ -z "$EBJIRA" ]; then
-        echo "Error: ebjira not found next to $SCRIPT_DIR/agent-cli or on PATH. Install it with 'brew install earlbear/tap/ebjira'." >&2
+        echo "Error: sudojira not found next to $SCRIPT_DIR/agent-cli or on PATH. Install it with 'brew install sudorev/tap/sudojira'." >&2
         exit 1
     fi
 
     EBJIRA_USE_SHELL_SETTINGS=1
     export JIRA_BASE_URL JIRA_USER_EMAIL JIRA_PROJECT JIRA_API_TOKEN EBJIRA_USE_SHELL_SETTINGS
-
-    CHECKIN_EPIC_KEY="${CHECKIN_EPIC_KEY:-$(_env_get CHECKIN_EPIC_KEY)}"
 }
 
 # ── Colors ──
@@ -126,7 +174,7 @@ require_arg() {
 
 cmd_help() {
     cat <<EOF
-${BOLD}agent-cli${RESET} — Admin CLI for the EarlBear cloud agent
+${BOLD}agent-cli${RESET} — Admin CLI for the SudoRev cloud agent
 
 ${BOLD}QUEUE MANAGEMENT${RESET}
   assign ISSUE_KEY          Add ai-eligible label to an issue
@@ -171,7 +219,7 @@ cmd_assign() {
         header "Searching issues"
         # Get keys from JQL search
         local keys
-        keys=$("$EBJIRA" issue list --jql "$jql" --format json --json "key,type,labels" 2>&1) || die "JQL search failed"
+        keys=$("$EBJIRA" issue list --jql "$jql" --format json --json "key,type,labels") || die "JQL search failed"
 
         # Parse JSON array — extract keys
         local issue_keys
@@ -188,23 +236,24 @@ if isinstance(data, list):
             return 0
         fi
 
-        local count=0
+        local count=0 done_n=0 failed=0
         while IFS= read -r line; do
             local key type labels
             key=$(echo "$line" | python3 -c "import sys,json; print(json.load(sys.stdin).get('key',''))")
             type=$(echo "$line" | python3 -c "import sys,json; print(json.load(sys.stdin).get('type',''))")
             labels=$(echo "$line" | python3 -c "import sys,json; print(' '.join(json.load(sys.stdin).get('labels',[])))")
 
-            # Validate Deliverable has kind:* label
+            # Validate Deliverable has kind:* label (a label that starts with kind:, not one that
+            # merely contains it)
             if [ "$type" = "Deliverable" ]; then
-                if ! echo "$labels" | grep -q "kind:"; then
+                if [[ " $labels" != *" kind:"* ]]; then
                     echo "${YELLOW}SKIP${RESET} $key — Deliverable missing kind:* label"
                     continue
                 fi
             fi
 
-            # Check if already has ai-eligible
-            if echo "$labels" | grep -q "ai-eligible"; then
+            # Check if already has ai-eligible (the whole label, not e.g. not-ai-eligible)
+            if [[ " $labels " == *" ai-eligible "* ]]; then
                 echo "${YELLOW}SKIP${RESET} $key — already has ai-eligible"
                 continue
             fi
@@ -216,14 +265,20 @@ if isinstance(data, list):
                 label_args="$label_args --labels $lbl"
             done
             # shellcheck disable=SC2086
-            "$EBJIRA" issue update "$key" $label_args --format json >/dev/null 2>&1 \
-                && echo "${GREEN}OK${RESET}    $key — ai-eligible added" \
-                || echo "${RED}FAIL${RESET}  $key — update failed"
+            if "$EBJIRA" issue update "$key" $label_args --format json >/dev/null; then
+                echo "${GREEN}OK${RESET}    $key — ai-eligible added"
+                done_n=$((done_n + 1))
+            else
+                echo "${RED}FAIL${RESET}  $key — update failed"
+                failed=$((failed + 1))
+            fi
             count=$((count + 1))
         done <<< "$issue_keys"
 
         echo ""
-        echo "${BOLD}Processed $count issue(s).${RESET}"
+        echo "${BOLD}Processed $count issue(s): $done_n updated, $failed failed.${RESET}"
+        # A failed update is an error, so a script running this sees it.
+        [ "$failed" -eq 0 ] || exit 1
         return 0
     fi
 
@@ -234,21 +289,21 @@ if isinstance(data, list):
 
     header "Fetching $key"
     local issue_json
-    issue_json=$("$EBJIRA" issue view "$key" --format json 2>&1) || die "Could not fetch $key"
+    issue_json=$("$EBJIRA" issue view "$key" --format json) || die "Could not fetch $key"
 
     local type labels
     type=$(echo "$issue_json" | python3 -c "import sys,json; print(json.load(sys.stdin).get('type',''))")
     labels=$(echo "$issue_json" | python3 -c "import sys,json; print(' '.join(json.load(sys.stdin).get('labels',[])))")
 
-    # Validate: Deliverable must have kind:* label
+    # Validate: Deliverable must have kind:* label (one that starts with kind:)
     if [ "$type" = "Deliverable" ]; then
-        if ! echo "$labels" | grep -q "kind:"; then
+        if [[ " $labels" != *" kind:"* ]]; then
             die "$key is a Deliverable but has no kind:* label. Add one before assigning."
         fi
     fi
 
-    # Check if already has ai-eligible
-    if echo "$labels" | grep -q "ai-eligible"; then
+    # Check if already has ai-eligible (the whole label, not e.g. not-ai-eligible)
+    if [[ " $labels " == *" ai-eligible "* ]]; then
         echo "${YELLOW}$key already has ai-eligible label.${RESET}"
         return 0
     fi
@@ -261,7 +316,7 @@ if isinstance(data, list):
     done
 
     # shellcheck disable=SC2086
-    "$EBJIRA" issue update "$key" $label_args --format json >/dev/null 2>&1 \
+    "$EBJIRA" issue update "$key" $label_args --format json >/dev/null \
         || die "Failed to update labels on $key"
 
     echo "${GREEN}OK${RESET} Added ai-eligible label to $key"

@@ -39,7 +39,7 @@ tart list               # find the new sha256 digest
 
 ## Homebrew snapshot — skip the ~5min brew install
 
-`make tart-build-base` creates `earlbear-brew-base:local` — a VM snapshot with
+`make tart-build-base` creates `brew-base:local` — a VM snapshot with
 Homebrew pre-installed. When this snapshot exists, `make validate-vm` clones from
 it instead of the raw base image, skipping the Homebrew install step:
 
@@ -69,15 +69,15 @@ Takes ~12 minutes with the Homebrew snapshot, ~15 minutes from scratch.
 ## What it does
 
 1. **Preflight** — assert `tart` + `sshpass` installed, Apple Silicon
-2. **Clone** base macOS image into a temp VM (`earlbear-test-<timestamp>`)
+2. **Clone** base macOS image into a temp VM (`tap-test-<timestamp>`)
 3. **Start VM** in background (no graphics)
 4. **Wait for SSH** — poll up to 120s for SSH to be ready (default creds: `admin`/`admin`)
 5. **rsync local repo** into VM at `~/tap-src/` (excludes `.git/`, `dist/`, `*.pyc`, compiled binaries)
 6. **In VM via SSH heredoc:**
    - `git init ~/tap-src` — brew tap requires git history
    - Build local tarball + patch formula URLs/sha256 (same awk pattern as `validation/docker/Dockerfile`)
-   - `brew tap earlbear/tap ~/tap-src`
-   - `brew install earlbear/tap/earlbear`
+   - `brew tap sudorev/tap ~/tap-src`
+   - `brew install sudorev/tap/sudotools`
 7. **Smoke tests** — pipe `validation/smoke/smoke-test.sh` over SSH
 8. **Cleanup** — `tart stop` + `tart delete` (in EXIT trap)
 
@@ -102,10 +102,10 @@ Keep the VM alive after the test to SSH in manually:
 ```bash
 SKIP_DELETE=1 make validate-vm
 # After test:
-ssh -o StrictHostKeyChecking=no admin@$(tart ip earlbear-test-<timestamp>)
+ssh -o StrictHostKeyChecking=no admin@$(tart ip tap-test-<timestamp>)
 # Password: admin
 # Cleanup when done:
-tart delete earlbear-test-<timestamp>
+tart delete tap-test-<timestamp>
 ```
 
 List running VMs:

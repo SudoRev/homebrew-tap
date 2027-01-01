@@ -1,0 +1,9 @@
+services:
+  sudojira:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    env_file:
+      - ../.env
+    # Default: show help. Override via: docker compose run --rm sudojira issue list
+    command: ["--help"]
