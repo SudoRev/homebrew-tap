@@ -6,9 +6,8 @@ WORKDIR /app
 COPY pyproject.toml .
 RUN pip install --no-cache-dir ".[dev]"
 
-# Copy source and tests
+# Copy source. No tests: the Homebrew copy ships without them, and make mounts them.
 COPY src/ src/
-COPY tests/ tests/
 
 # Re-install with source
 RUN pip install --no-cache-dir ".[dev]"

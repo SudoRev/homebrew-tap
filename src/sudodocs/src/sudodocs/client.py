@@ -1235,6 +1235,27 @@ class DocsClient:
         )
         return result.get("values", [])
 
+    def get_typed_text(self, spreadsheet_id: str, range_a1: str, sheet_id: int) -> list[list[str | None]]:
+        """The text a person typed in each cell, or None for anything else. A formula's own cell holds a
+        formula, and a cell that an array formula fills holds nothing typed, so both come back as None.
+        Rows and columns count from A1. An answer for another tab or another start cell is an error."""
+        raw = self._sheets_exec(
+            self._sheets.spreadsheets().get(
+                spreadsheetId=spreadsheet_id,
+                ranges=[range_a1],
+                fields="sheets(properties.sheetId,data(startRow,startColumn,rowData.values.userEnteredValue))",
+            ),
+            "get",
+        )
+        tab = next((s for s in raw.get("sheets", []) if s["properties"].get("sheetId", 0) == sheet_id), None)
+        data = (tab or {}).get("data") or []
+        if len(data) != 1 or data[0].get("startRow") or data[0].get("startColumn"):
+            raise DocsError(502, f"Google did not answer with the cells of {range_a1} from A1 on, so nothing was changed")
+        return [
+            [(cell.get("userEnteredValue") or {}).get("stringValue") for cell in row.get("values", [])]
+            for row in data[0].get("rowData", [])
+        ]
+
     def append_values(
         self,
         spreadsheet_id: str,

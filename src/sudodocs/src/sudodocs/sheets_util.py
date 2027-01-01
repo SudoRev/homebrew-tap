@@ -300,3 +300,8 @@ def contiguous_runs(indices: list[int]) -> list[tuple[int, int]]:
 def spreadsheet_url(spreadsheet_id: str, sheet_id: int | None = None) -> str:
     url = f"https://docs.google.com/spreadsheets/d/{spreadsheet_id}/edit"
     return f"{url}#gid={sheet_id}" if sheet_id is not None else url
+
+
+def utf16_len(text: str) -> int:
+    """Length the way Google counts it in Docs and Sheets: an emoji is two."""
+    return len(text.encode("utf-16-le")) // 2

@@ -209,7 +209,6 @@ def sanitize_file(
                 return False
         return False
 
-    is_managed_run = run_dir or managed.is_managed(raw)
     if _looks_like_jsonl(raw):
         scrubbed = scrub_transcript(raw, redact_emails=redact_emails, extra_patterns=extra)
         if managed.is_managed(scrubbed):
@@ -223,18 +222,16 @@ def sanitize_file(
 
     # Layer 2: independent gitleaks pass over the OUTPUT — a fail-closed second detector for
     # anything the pattern layer missed (mirrors the Drive write gate). Never ship on failure.
-    # A Managed run's full event log goes to Drive, so it takes the Drive gate's strict scan:
-    # no gitleaks, or a gitleaks that fails to run, refuses the write instead of passing it.
+    # The strict scan: no gitleaks, or a gitleaks that fails to run, refuses the write.
     from . import verify
 
-    if is_managed_run and not verify.gitleaks_available():
+    if not verify.gitleaks_available():
         err.print(
-            "[red]gitleaks is not installed — refusing to write a Managed run.[/red] "
+            "[red]gitleaks is not installed — refusing to write.[/red] "
             "Install it (`brew install gitleaks`) and run again."
         )
         raise typer.Exit(3)
-    clean = verify.scan_clean_strict(scrubbed) if is_managed_run else verify.scan_clean(scrubbed)
-    if not clean:
+    if not verify.scan_clean_strict(scrubbed):
         err.print(
             "[red]Redacted output still trips the secret scanner — refusing to write.[/red] "
             "A secret-shaped value survived redaction; do NOT ship this transcript."

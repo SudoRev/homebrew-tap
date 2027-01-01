@@ -16,7 +16,7 @@ sudojira-test: ## Run sudojira tests in Docker (src/ and tests/ bind-mounted; ed
 		--entrypoint python sudojira -m pytest tests/ -v
 
 sudojira-lint: ## Lint sudojira code in Docker
-	docker run --rm --entrypoint ruff sudojira check src/ tests/
+	docker run --rm -v $(CURDIR)/jira-cli/tests:/app/tests:ro --entrypoint ruff sudojira check src/ tests/
 
 sudojira-clean: ## Clean sudojira build artifacts
 	@rm -rf jira-cli/src/sudojira.egg-info jira-cli/src/sudojira/__pycache__ jira-cli/tests/__pycache__

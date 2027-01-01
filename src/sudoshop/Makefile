@@ -16,7 +16,7 @@ sudoshop-test: ## Run sudoshop tests in Docker (src/ and tests/ bind-mounted; ed
 		--entrypoint python sudoshop -m pytest tests/ -v
 
 sudoshop-lint: ## Lint sudoshop code in Docker
-	docker run --rm --entrypoint ruff sudoshop check src/ tests/
+	docker run --rm -v $(CURDIR)/shopify-cli/tests:/app/tests:ro --entrypoint ruff sudoshop check src/ tests/
 
 sudoshop-clean: ## Clean sudoshop build artifacts
 	@rm -rf shopify-cli/src/sudoshop.egg-info shopify-cli/src/sudoshop/__pycache__ shopify-cli/tests/__pycache__

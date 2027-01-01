@@ -22,7 +22,7 @@ from urllib.parse import quote
 
 import typer
 
-from sudodocs.client import get_client
+from sudodocs.client import DocsError, get_client
 from sudodocs.config import get_config
 from sudodocs.markdown import (
     _TableData,
@@ -32,6 +32,7 @@ from sudodocs.markdown import (
 )
 from sudodocs.models.doc import DocDetail, DocSummary
 from sudodocs.output import Format, output_result
+from sudodocs.sheets_util import utf16_len
 
 app = typer.Typer(name="doc", help="Create, read, write, and manage Google Docs")
 
@@ -83,6 +84,10 @@ def _snapshot_doc(client, doc_id: str, backup_dir: Path) -> Path:
     restore of last resort. Raises on any failure so callers can fail-closed.
     """
     doc = client.get_document(doc_id)
+    if not isinstance(doc, dict) or not (doc.get("body") or {}).get("content"):
+        # When Google can't be reached, get_document returns our server's text reply, which has no
+        # body: saved as a backup it would be empty, and the replace that follows loses the text.
+        raise DocsError(502, "the document's content did not come back, so there is nothing to save as a backup")
     markdown_text = docs_to_markdown(doc)
     detail = DocDetail.from_doc_resource(doc, text=markdown_text)
     ts = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
@@ -773,7 +778,8 @@ def _relink_doc_requests(doc, rx, template, color, underline, style) -> list[dic
                 text_style["underline"] = underline
                 fields = "link,foregroundColor,underline"
             reqs.append({"updateTextStyle": {
-                "range": {"startIndex": start + m.start(), "endIndex": start + m.end()},
+                "range": {"startIndex": start + utf16_len(text[:m.start()]),
+                          "endIndex": start + utf16_len(text[:m.end()])},
                 "textStyle": text_style,
                 "fields": fields,
             }})

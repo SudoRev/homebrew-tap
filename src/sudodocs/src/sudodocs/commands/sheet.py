@@ -35,6 +35,7 @@ from sudodocs.sheets_util import (
     split_cell,
     spreadsheet_url,
     to_cell_value,
+    utf16_len,
 )
 
 sheet_app = typer.Typer(no_args_is_help=True)
@@ -181,6 +182,7 @@ def _link_runs(text: str, rx: Any, template: str, color: dict, underline: bool) 
     if not matches:
         return None
     runs: dict[int, dict] = {}
+    at = lambda i: utf16_len(text[:i])  # noqa: E731
     if matches[0].start() != 0:
         runs[0] = {"startIndex": 0, "format": {}}
     for m in matches:
@@ -188,9 +190,9 @@ def _link_runs(text: str, rx: Any, template: str, color: dict, underline: bool) 
         fmt: dict = {"link": {"uri": uri}, "foregroundColorStyle": {"rgbColor": color}}
         if underline:
             fmt["underline"] = True
-        runs[m.start()] = {"startIndex": m.start(), "format": fmt}
+        runs[m.start()] = {"startIndex": at(m.start()), "format": fmt}
         if m.end() < len(text):
-            runs.setdefault(m.end(), {"startIndex": m.end(), "format": {}})
+            runs.setdefault(m.end(), {"startIndex": at(m.end()), "format": {}})
     return [runs[k] for k in sorted(runs)]
 
 
@@ -240,16 +242,19 @@ def _format_requests(
 
 
 def _relink_requests(
-    gid: int, values: list[list], rx: Any, template: str, skip_idx: set[int],
+    gid: int, typed: list[list[str | None]], rx: Any, template: str, skip_idx: set[int],
     color: dict, underline: bool,
 ) -> list[dict]:
-    """One updateCells per data cell whose text contains a match (value re-sent + link runs)."""
+    """One updateCells per data cell whose text contains a match (value re-sent + link runs).
+
+    ``typed`` holds only text a person typed (None for the rest): sending a formula's result back would
+    replace the formula, or block the cells an array formula fills."""
     reqs: list[dict] = []
-    for r, row in enumerate(values):
+    for r, row in enumerate(typed):
         if r == 0:
             continue  # header row
         for c, val in enumerate(row):
-            if c in skip_idx or not isinstance(val, str):
+            if c in skip_idx or val is None:
                 continue
             runs = _link_runs(val, rx, template, color, underline)
             if not runs:
@@ -808,6 +813,7 @@ def sheet_relink(
 ) -> None:
     """Hyperlink every token matching --pattern in a tab, in place — including tokens embedded
     in prose cells (rich-text runs). Idempotent — re-running re-asserts the same links.
+    A cell that holds a formula, or is filled by one, is left as it is.
 
     Examples:
         sudodocs sheet relink $ID --tab Register
@@ -822,9 +828,9 @@ def sheet_relink(
         t = _resolve_tab(meta, tab)
         header, _ = _read_table(client, sheet_id, t["title"])
         skip_idx = {_resolve_col(header, c) for c in skip_col}
-        values = client.get_values(sheet_id, quote_tab(t["title"]))
+        typed = client.get_typed_text(sheet_id, quote_tab(t["title"]), t["sheet_id"])
         reqs = _relink_requests(
-            t["sheet_id"], values, rx, url_template, skip_idx,
+            t["sheet_id"], typed, rx, url_template, skip_idx,
             _hex_rgb(link_color) if link_color else _LINK_COLOR, underline)
         applied = _commit_batched(client, sheet_id, reqs)
         output_result(

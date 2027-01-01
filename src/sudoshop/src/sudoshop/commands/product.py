@@ -230,6 +230,17 @@ def create_product(
     """
 
     client = get_client()
+    loc_gid = None
+    if inventory is not None:
+        # Before anything is made: a product left tracked with no count set can't be bought.
+        loc_gid = _active_location_gid(client, location)
+        if not loc_gid:
+            why = f"Location {location} is not an active location of this store" if location else "No active location found"
+            output_result(
+                {"error": "NO_LOCATION", "message": f"{why}, so no product was created. Pass --location <id>."},
+                format=format,
+            )
+            raise typer.Exit(code=1)
     data = client.graphql(gql, variables={"product": product_input})
     node = data.get("productCreate", {}).get("product")
     if not node:
@@ -237,7 +248,7 @@ def create_product(
         raise typer.Exit(code=1)
 
     # If any variant-level fields were requested, patch the default variant + inventory.
-    needs_variant_patch = price is not None or sku is not None
+    needs_variant_patch = price is not None or sku is not None or inventory is not None  # a count needs tracking on
     needs_inventory = inventory is not None
     variant_edges = (node.get("variants") or {}).get("edges") or []
     default_variant = variant_edges[0]["node"] if variant_edges else None
@@ -283,14 +294,6 @@ def create_product(
             )
             raise typer.Exit(code=1)
 
-        loc_gid = ShopifyClient.to_gid("Location", location) if location else _first_active_location_gid(client)
-        if not loc_gid:
-            output_result(
-                {"error": "NO_LOCATION", "message": "No active location found. Pass --location <id>."},
-                format=format,
-            )
-            raise typer.Exit(code=1)
-
         # Inventory items default to not stocked at every location; activate first, then set.
         gql_act = """
             mutation inventoryActivate($inventoryItemId: ID!, $locationId: ID!) {
@@ -328,17 +331,18 @@ def create_product(
     output_result(product.detail(), format=format, json_fields=json_fields)
 
 
-def _first_active_location_gid(client: ShopifyClient) -> str | None:
-    """Return the GID of the first active location, or None if none found."""
-    gql = """
-        query firstLocation { locations(first: 5) { edges { node { id isActive } } } }
-    """
-    data = client.graphql(gql)
-    for edge in data.get("locations", {}).get("edges", []):
-        node = edge.get("node") or {}
-        if node.get("isActive"):
-            return node.get("id")
-    return None
+def _active_location_gid(client: ShopifyClient, location: str | None) -> str | None:
+    """Return the GID of this location, or of the first active one; None when there is none, or it is not active."""
+    if location:
+        data = client.graphql(
+            "query oneLocation($id: ID!) { location(id: $id) { id isActive } }",
+            variables={"id": ShopifyClient.to_gid("Location", location)},
+        )
+        nodes = [data.get("location") or {}]
+    else:
+        data = client.graphql("query firstLocation { locations(first: 5) { edges { node { id isActive } } } }")
+        nodes = [edge.get("node") or {} for edge in data.get("locations", {}).get("edges", [])]
+    return next((node.get("id") for node in nodes if node.get("isActive")), None)
 
 
 @product_app.command("update")
