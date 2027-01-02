@@ -28,6 +28,7 @@ SudoRev Homebrew tap — Mac installer for all SudoRev CLI tooling.
 
 The setup app is not in this tap. Its file is in the private `SudoRev/apps` repo, which Homebrew can't read.
 Teammates download it from that repo's Releases page, signed in to GitHub.
+macOS blocks the first open; the release notes and that repo's README say how to allow it.
 
 ## Credentials convention
 
